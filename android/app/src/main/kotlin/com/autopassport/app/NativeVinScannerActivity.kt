@@ -1,4 +1,4 @@
-package com.example.auto_passport
+package com.autopassport.app
 
 import android.annotation.SuppressLint
 import android.app.Activity

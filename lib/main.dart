@@ -39,7 +39,7 @@ class _AutoPassportAppState extends State<AutoPassportApp> {
     return Observer(
       builder: (_) {
         return MaterialApp.router(
-          title: 'AutoPassport',
+          title: 'AutoPassport: Car Service Log',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
