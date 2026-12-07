@@ -229,62 +229,65 @@ class RecordDetailView extends StatelessWidget {
               ],
             ),
           ),
-          bottomSheet: Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            decoration: const BoxDecoration(
-              color: AppColors.darkBackground,
-              border: Border(
-                top: BorderSide(color: AppColors.darkBorder, width: 1),
+          bottomNavigationBar: SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              decoration: const BoxDecoration(
+                color: AppColors.darkBackground,
+                border: Border(
+                  top: BorderSide(color: AppColors.darkBorder, width: 1),
+                ),
               ),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: record.includeInDossier
-                      ? AppColors.primary
-                      : AppColors.darkSurfaceVariant,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: Icon(
-                  record.includeInDossier
-                      ? Icons.check_circle_rounded
-                      : Icons.description_outlined,
-                  size: 18,
-                ),
-                label: Text(
-                  record.includeInDossier
-                      ? l10n.includedInResaleDossier
-                      : l10n.includeInResaleDossier,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                onPressed: () {
-                  final nextIncluded = !record.includeInDossier;
-                  activeController.toggleIncludedInDossier(
-                    recordId: record.id,
-                    vehicleId: vehicleId,
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        nextIncluded
-                            ? l10n.verifiedAndLinkedToDossierToast
-                            : l10n.excludedFromDossierToast,
-                      ),
-                      backgroundColor: nextIncluded
-                          ? AppColors.verified
-                          : AppColors.warning,
-                      duration: const Duration(seconds: 2),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: record.includeInDossier
+                        ? AppColors.primary
+                        : AppColors.darkSurfaceVariant,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  );
-                },
+                  ),
+                  icon: Icon(
+                    record.includeInDossier
+                        ? Icons.check_circle_rounded
+                        : Icons.description_outlined,
+                    size: 18,
+                  ),
+                  label: Text(
+                    record.includeInDossier
+                        ? l10n.includedInResaleDossier
+                        : l10n.includeInResaleDossier,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onPressed: () {
+                    final nextIncluded = !record.includeInDossier;
+                    activeController.toggleIncludedInDossier(
+                      recordId: record.id,
+                      vehicleId: vehicleId,
+                    );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          nextIncluded
+                              ? l10n.verifiedAndLinkedToDossierToast
+                              : l10n.excludedFromDossierToast,
+                        ),
+                        backgroundColor: nextIncluded
+                            ? AppColors.verified
+                            : AppColors.warning,
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

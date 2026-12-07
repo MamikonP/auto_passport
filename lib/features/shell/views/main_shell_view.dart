@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/routes/app_router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_confirmation_dialog.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../dossier/views/dossier_hub_view.dart';
 import '../../garage/views/garage_manager_view.dart';
 import '../../intake/views/intake_modal.dart';
@@ -61,8 +64,23 @@ class MainShellView extends StatelessWidget {
                   return ShellBottomNavItem(
                     item: item,
                     isSelected: activeController.currentIndex == item.index,
-                    onTap: () {
+                    onTap: () async {
                       if (item.isScanButton) {
+                        if (!Locator.vehicleRepository.hasVehicles) {
+                          final l10n = AppLocalizations.of(context)!;
+                          final shouldAdd = await AppConfirmationDialog.show(
+                            context: context,
+                            title: l10n.noVehicleForLogTitle,
+                            message: l10n.noVehicleForLogMessage,
+                            confirmText: l10n.addVehicleToGarage,
+                            cancelText: l10n.cancel,
+                            icon: Icons.directions_car_rounded,
+                          );
+                          if (shouldAdd && context.mounted) {
+                            context.router.push(AddNewVehicleRoute());
+                          }
+                          return;
+                        }
                         IntakeModal.show(context);
                       } else {
                         activeController.setIndex(item.index);

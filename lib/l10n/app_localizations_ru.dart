@@ -331,6 +331,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editInForm => 'В форму';
 
   @override
+  String get continueToForm => 'Перейти к форме';
+
+  @override
   String get confirmAndAddLog => 'Подтвердить и добавить';
 
   @override
@@ -964,4 +967,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get restorePurchasesFailedToast =>
       'Не удалось восстановить покупки. Попробуйте еще раз.';
+
+  @override
+  String get noVehicleForLogTitle => 'Нет зарегистрированного авто';
+
+  @override
+  String get noVehicleForLogMessage =>
+      'Сначала добавьте автомобиль в гараж, чтобы создать запись об обслуживании.';
 }

@@ -4,6 +4,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 
 import 'core/di/locator.dart';
 import 'core/routes/app_router.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 
@@ -22,11 +23,13 @@ class AutoPassportApp extends StatefulWidget {
 
 class _AutoPassportAppState extends State<AutoPassportApp> {
   late final AppRouter _appRouter;
+  late final RouterConfig<Object> _routerConfig;
 
   @override
   void initState() {
     super.initState();
     _appRouter = AppRouter();
+    _routerConfig = _appRouter.config();
   }
 
   @override
@@ -35,26 +38,33 @@ class _AutoPassportAppState extends State<AutoPassportApp> {
 
     return Observer(
       builder: (_) {
-        return GestureDetector(
-          onTap: () {
-            FocusScope.of(context).unfocus();
+        return MaterialApp.router(
+          title: 'AutoPassport',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeController.themeMode,
+          locale: themeController.currentLocale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: _routerConfig,
+          builder: (context, child) {
+            return ColoredBox(
+              color: AppColors.darkBackground,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                },
+                child: child ?? const SizedBox.shrink(),
+              ),
+            );
           },
-          child: MaterialApp.router(
-            title: 'AutoPassport',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: themeController.themeMode,
-            locale: themeController.currentLocale,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            routerConfig: _appRouter.config(),
-          ),
         );
       },
     );

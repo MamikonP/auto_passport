@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../core/di/locator.dart';
-import '../../../core/enums/proof_classification.dart';
-import '../../../core/models/service_record_model.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/services/voice/voice_log_parser.dart';
 import '../../../core/theme/app_colors.dart';
@@ -36,13 +38,17 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
   bool _speechAvailable = false;
   bool _isListening = false;
   bool _isManualListeningActive = false;
-  bool _isRestartingSession = false;
+  bool _isStartingSession = false;
   bool _isInitializing = true;
   bool _isUpdatingFromSpeech = false;
+  int _consecutiveErrors = 0;
+  Timer? _restartTimer;
+  Timer? _startWatchdogTimer;
   String _committedText = '';
   String _currentChunk = '';
+  String? _resolvedLocaleId;
+  DateTime? _lastSpeechResultAt;
   String? _statusMessage;
-  ServiceRecordModel? _savedRecord;
 
   late int _defaultMileageKm;
   late VoiceParsedServiceLog _parsedLog;
@@ -58,10 +64,7 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
     super.initState();
     final activeVehicle = Locator.timelineController.activeVehicle;
     _defaultMileageKm = activeVehicle?.mileageKm ?? 184250;
-    _parsedLog = VoiceLogParser.parse(
-      '',
-      defaultOdometerKm: _defaultMileageKm,
-    );
+    _parsedLog = VoiceLogParser.parse('', defaultOdometerKm: _defaultMileageKm);
 
     _transcriptController.addListener(_onTranscriptChanged);
     _initSpeech();
@@ -70,7 +73,17 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
   @override
   void dispose() {
     _isManualListeningActive = false;
-    _speechToText.stop();
+    _restartTimer?.cancel();
+    _restartTimer = null;
+    _startWatchdogTimer?.cancel();
+    _startWatchdogTimer = null;
+    if (_speechToText.statusListener == _onSpeechStatus) {
+      _speechToText.statusListener = null;
+    }
+    if (_speechToText.errorListener == _onSpeechError) {
+      _speechToText.errorListener = null;
+    }
+    _speechToText.cancel();
     _transcriptController.removeListener(_onTranscriptChanged);
     _transcriptController.dispose();
     super.dispose();
@@ -91,70 +104,148 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
 
   void _commitCurrentChunk() {
     if (_currentChunk.trim().isNotEmpty) {
-      _committedText = [_committedText, _currentChunk.trim()]
-          .where((s) => s.isNotEmpty)
-          .join(' ');
+      _committedText = [
+        _committedText,
+        _currentChunk.trim(),
+      ].where((s) => s.isNotEmpty).join(' ');
       _currentChunk = '';
+    }
+  }
+
+  bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+
+  void _onSpeechStatus(String status) {
+    if (!mounted) return;
+    if (status == 'listening') {
+      _startWatchdogTimer?.cancel();
+      _startWatchdogTimer = null;
+      _consecutiveErrors = 0;
+      if (!_isListening) {
+        setState(() {
+          _isListening = true;
+        });
+      }
+      return;
+    }
+
+    // Only restart once the native recognizer has fully finished ('done' or
+    // iOS 'doneNoResult'). Restarting on 'notListening' or finalResult collides
+    // with iOS AVAudioSession teardown / Android recognizer cleanup.
+    if (status == 'done' || status == 'doneNoResult') {
+      if (_isManualListeningActive) {
+        _commitCurrentChunk();
+        _scheduleRestart(Duration(milliseconds: _isIOS ? 500 : 350));
+      } else {
+        setState(() {
+          _isListening = false;
+        });
+      }
+    }
+  }
+
+  void _onSpeechError(SpeechRecognitionError errorNotification) {
+    if (!mounted) return;
+    _startWatchdogTimer?.cancel();
+    _startWatchdogTimer = null;
+    final msg = errorNotification.errorMsg.toLowerCase();
+    final isRecoverable =
+        msg.contains('timeout') ||
+        msg.contains('no_match') ||
+        msg.contains('busy') ||
+        msg.contains('retry') ||
+        msg.contains('already_active') ||
+        msg.contains('interrupted');
+
+    if (_isManualListeningActive && isRecoverable && _consecutiveErrors < 5) {
+      _consecutiveErrors++;
+      _commitCurrentChunk();
+      final delayMs = (msg.contains('busy') || msg.contains('already_active'))
+          ? 700
+          : (_isIOS ? 500 : 350);
+      _scheduleRestart(Duration(milliseconds: delayMs));
+      return;
+    }
+
+    _restartTimer?.cancel();
+    setState(() {
+      _isManualListeningActive = false;
+      _isListening = false;
+      _statusMessage =
+          'Microphone paused (${errorNotification.errorMsg}). Tap mic to resume or type below.';
+    });
+  }
+
+  Future<String?> _resolvePreferredLocaleId() async {
+    try {
+      final locales = await _speechToText.locales();
+      if (locales.isEmpty) return _isIOS ? 'en-US' : null;
+
+      String normalize(String id) => id.toLowerCase().replaceAll('_', '-');
+
+      String? findExact(List<String> preferredIds) {
+        for (final target in preferredIds) {
+          for (final loc in locales) {
+            if (normalize(loc.localeId) == target) {
+              return loc.localeId;
+            }
+          }
+        }
+        return null;
+      }
+
+      final appLang = Locator.themeController.currentLocale.languageCode
+          .toLowerCase();
+
+      // Prefer canonical locales supported by both iOS SFSpeechRecognizer and
+      // Android SpeechRecognizer. iOS's speech_to_text plugin prepends
+      // Locale.preferredLanguages[0] (e.g. "en-AM") to locales() even when
+      // Apple has no speech model for that region, causing listening to start
+      // without ever firing onResult.
+      if (appLang == 'ru') {
+        final match = findExact(['ru-ru']);
+        if (match != null) return match;
+      } else if (appLang == 'hy' && !_isIOS) {
+        final match = findExact(['hy-am', 'hy']);
+        if (match != null) return match;
+      }
+
+      final enMatch = findExact(['en-us', 'en-gb', 'en-au', 'en-ca']);
+      if (enMatch != null) return enMatch;
+
+      return _isIOS ? 'en-US' : null;
+    } catch (_) {
+      return _isIOS ? 'en-US' : null;
     }
   }
 
   Future<void> _initSpeech() async {
     try {
       final available = await _speechToText.initialize(
-        onStatus: (status) {
-          if (!mounted) return;
-          if (status == 'done' || status == 'notListening') {
-            if (_isManualListeningActive) {
-              _commitCurrentChunk();
-              _restartSessionIfActive();
-            } else {
-              setState(() {
-                _isListening = false;
-              });
-            }
-          }
-        },
-        onError: (errorNotification) {
-          if (!mounted) return;
-          final msg = errorNotification.errorMsg.toLowerCase();
-          final isSilenceTimeout =
-              msg.contains('timeout') ||
-              msg.contains('no_match') ||
-              msg.contains('speech_timeout') ||
-              msg.contains('busy');
-
-          if (_isManualListeningActive && isSilenceTimeout) {
-            _commitCurrentChunk();
-            _restartSessionIfActive();
-            return;
-          }
-
-          if (!errorNotification.permanent && _isManualListeningActive) {
-            _commitCurrentChunk();
-            _restartSessionIfActive();
-            return;
-          }
-
-          setState(() {
-            _isManualListeningActive = false;
-            _isListening = false;
-            _statusMessage =
-                'Microphone paused (${errorNotification.errorMsg}). Tap mic to resume or type below.';
-          });
-        },
+        onStatus: _onSpeechStatus,
+        onError: _onSpeechError,
       );
+
+      // SpeechToText is a singleton whose initialize() returns early once
+      // initialized without updating callbacks. Always bind our listeners.
+      var hasPerm = available;
+      if (available) {
+        _speechToText.statusListener = _onSpeechStatus;
+        _speechToText.errorListener = _onSpeechError;
+        hasPerm = await _speechToText.hasPermission;
+        _resolvedLocaleId = await _resolvePreferredLocaleId();
+      }
 
       if (!mounted) return;
       setState(() {
-        _speechAvailable = available;
+        _speechAvailable = available && hasPerm;
         _isInitializing = false;
-        if (!available) {
+        if (!available || !hasPerm) {
           _statusMessage =
-              'Speech recognition is unavailable on this device. You can type or tap a sample phrase below.';
+              'Microphone or Speech Recognition permission is not granted. Enable both in Settings → Auto Passport, or type below.';
         }
       });
 
-      if (available) {
+      if (available && hasPerm) {
         await _startListening();
       }
     } catch (_) {
@@ -168,13 +259,13 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
     }
   }
 
-  Future<void> _restartSessionIfActive() async {
-    if (!_isManualListeningActive || _isRestartingSession || !mounted) return;
-    _isRestartingSession = true;
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    _isRestartingSession = false;
-    if (!mounted || !_isManualListeningActive) return;
-    await _startSpeechSession();
+  void _scheduleRestart(Duration delay) {
+    if (!_isManualListeningActive || !mounted) return;
+    _restartTimer?.cancel();
+    _restartTimer = Timer(delay, () {
+      if (!mounted || !_isManualListeningActive) return;
+      _startSpeechSession();
+    });
   }
 
   Future<void> _startListening() async {
@@ -183,6 +274,8 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
       return;
     }
 
+    _restartTimer?.cancel();
+    _consecutiveErrors = 0;
     _committedText = _transcriptController.text.trim();
     _currentChunk = '';
 
@@ -196,27 +289,74 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
   }
 
   Future<void> _startSpeechSession() async {
-    if (!_isManualListeningActive || !mounted) return;
+    if (!_isManualListeningActive || _isStartingSession || !mounted) return;
+    if (_speechToText.isListening) return;
+
+    _isStartingSession = true;
+    _startWatchdogTimer?.cancel();
     try {
       await _speechToText.listen(
         onResult: _onSpeechResult,
-        // ignore: deprecated_member_use
-        listenFor: const Duration(minutes: 10),
-        // ignore: deprecated_member_use
-        pauseFor: const Duration(minutes: 2),
         listenOptions: SpeechListenOptions(
           partialResults: true,
-          cancelOnError: false,
+          cancelOnError: true,
           listenMode: ListenMode.dictation,
+          localeId: _resolvedLocaleId,
+          listenFor: Duration(seconds: _isIOS ? 55 : 60),
+          pauseFor: _isIOS ? null : const Duration(seconds: 5),
         ),
       );
-    } catch (_) {
-      // Ignore transient restart errors while keeping manual listening active
+
+      // On iOS, native listenForSpeech can return false silently if a previous
+      // task is still tearing down (and isListening updates asynchronously on
+      // the 'listening' status callback). Check after a short grace window.
+      if (mounted && _isManualListeningActive) {
+        _startWatchdogTimer = Timer(
+          const Duration(milliseconds: 1500),
+          () async {
+            if (!mounted ||
+                !_isManualListeningActive ||
+                _speechToText.isListening) {
+              return;
+            }
+            if (_consecutiveErrors < 3) {
+              _consecutiveErrors++;
+              await _speechToText.cancel();
+              _scheduleRestart(const Duration(milliseconds: 600));
+            } else {
+              setState(() {
+                _isManualListeningActive = false;
+                _isListening = false;
+                _statusMessage = 'Microphone could not start. Make sure Dictation & Microphone access are enabled in Settings, or type below.';
+              });
+            }
+          },
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      if (_isManualListeningActive && _consecutiveErrors < 3) {
+        _consecutiveErrors++;
+        _scheduleRestart(const Duration(milliseconds: 600));
+      } else {
+        setState(() {
+          _isManualListeningActive = false;
+          _isListening = false;
+          _statusMessage =
+              'Could not start microphone ($e). Tap mic to retry or type below.';
+        });
+      }
+    } finally {
+      _isStartingSession = false;
     }
   }
 
   Future<void> _stopListening() async {
     _isManualListeningActive = false;
+    _restartTimer?.cancel();
+    _restartTimer = null;
+    _startWatchdogTimer?.cancel();
+    _startWatchdogTimer = null;
     _commitCurrentChunk();
     await _speechToText.stop();
     if (!mounted) return;
@@ -225,13 +365,65 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
     });
   }
 
+  bool _isNewSegmentAfterPause(String previous, String next) {
+    final prevLower = previous.trim().toLowerCase();
+    final nextLower = next.trim().toLowerCase();
+    if (prevLower.isEmpty || nextLower.isEmpty) return false;
+
+    if (nextLower.startsWith(prevLower) || prevLower.startsWith(nextLower)) {
+      return false;
+    }
+
+    final prevWords = prevLower.split(RegExp(r'\s+'));
+    final nextWords = nextLower.split(RegExp(r'\s+'));
+
+    final firstPrev = prevWords.first;
+    final firstNext = nextWords.first;
+    if (firstPrev == firstNext ||
+        (firstPrev.length >= 3 &&
+            firstNext.startsWith(firstPrev.substring(0, 3))) ||
+        (firstNext.length >= 3 &&
+            firstPrev.startsWith(firstNext.substring(0, 3)))) {
+      return false;
+    }
+
+    final elapsed = _lastSpeechResultAt != null
+        ? DateTime.now().difference(_lastSpeechResultAt!)
+        : Duration.zero;
+    return prevWords.length >= 2 ||
+        elapsed >= const Duration(milliseconds: 1500);
+  }
+
   void _onSpeechResult(SpeechRecognitionResult result) {
     if (!mounted || !_isManualListeningActive) return;
+    _startWatchdogTimer?.cancel();
+    _startWatchdogTimer = null;
 
-    _currentChunk = result.recognizedWords.trim();
-    final combined = [_committedText, _currentChunk]
-        .where((s) => s.isNotEmpty)
-        .join(' ');
+    final recognized = result.recognizedWords.trim();
+
+    // When the OS speech engine emits an empty result after a silence pause,
+    // commit what was already spoken and NEVER wipe the transcript.
+    if (recognized.isEmpty) {
+      _commitCurrentChunk();
+      return;
+    }
+
+    _consecutiveErrors = 0;
+
+    // If the engine reset its recognition buffer after a pause and started a
+    // brand new phrase, commit the previous chunk so new words only append.
+    if (_currentChunk.isNotEmpty &&
+        _isNewSegmentAfterPause(_currentChunk, recognized)) {
+      _commitCurrentChunk();
+    }
+
+    _currentChunk = recognized;
+    _lastSpeechResultAt = DateTime.now();
+
+    final combined = [
+      _committedText,
+      _currentChunk,
+    ].where((s) => s.isNotEmpty).join(' ');
 
     _isUpdatingFromSpeech = true;
     _transcriptController.text = combined;
@@ -242,30 +434,7 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
 
     if (result.finalResult) {
       _commitCurrentChunk();
-      _restartSessionIfActive();
     }
-  }
-
-  void _saveVoiceLogDirectly() {
-    _stopListening();
-    final manualController = Locator.manualEntryController;
-    manualController.setClassification(ProofClassification.informalMaster);
-    manualController.setCategory(_parsedLog.category);
-    manualController.setCurrency(_parsedLog.currency);
-    manualController.setDate(DateTime.now());
-    manualController.addAttachment('Voice Quick Log');
-
-    final created = manualController.saveRecord(
-      title: _parsedLog.title,
-      mechanicName: _parsedLog.mechanicName,
-      partsCost: _parsedLog.totalCost,
-      laborCost: 0,
-      odometer: _parsedLog.odometerKm,
-    );
-
-    setState(() {
-      _savedRecord = created;
-    });
   }
 
   void _openInManualForm() {
@@ -303,164 +472,8 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
       padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottomInset),
       child: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          child: _savedRecord != null
-              ? _buildSavedConfirmationView(context, _savedRecord!)
-              : _buildVoiceCaptureView(context),
-        ),
+        child: SingleChildScrollView(child: _buildVoiceCaptureView(context)),
       ),
-    );
-  }
-
-  Widget _buildSavedConfirmationView(
-    BuildContext context,
-    ServiceRecordModel record,
-  ) {
-    final vehicleId = Locator.timelineController.activeVehicle?.id;
-    final l10n = AppLocalizations.of(context)!;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 40,
-          height: 4,
-          margin: const EdgeInsets.only(bottom: 20),
-          decoration: BoxDecoration(
-            color: AppColors.darkBorder,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: AppColors.verifiedBg,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.verified, width: 2),
-          ),
-          child: const Icon(
-            Icons.check_rounded,
-            color: AppColors.verified,
-            size: 34,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          l10n.serviceLogAddedTitle,
-          style: const TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.serviceLogAddedSubtitle,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.darkSurfaceVariant,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.verified.withValues(alpha: 0.5)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      record.title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    record.formattedCost(_parsedLog.currency),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.verified,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${record.category.enName} • ${_formatNumber(record.mileageKm)} km • ${record.facilityName}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.darkBorder),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  context.router.push(
-                    RecordDetailRoute(
-                      recordId: record.id,
-                      vehicleId: vehicleId,
-                    ),
-                  );
-                },
-                child: Text(
-                  l10n.viewBreakdown,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.verified,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  l10n.done,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 
@@ -542,7 +555,8 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
                 boxShadow: _isListening
                     ? [
                         BoxShadow(
-                          color: const Color(0xFFA855F7).withValues(alpha: 0.35),
+                          color: const Color(0xFFA855F7)
+                              .withValues(alpha: 0.35),
                           blurRadius: 16,
                           spreadRadius: 2,
                         ),
@@ -553,7 +567,9 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    _isListening ? Icons.stop_circle_rounded : Icons.mic_rounded,
+                    _isListening
+                        ? Icons.stop_circle_rounded
+                        : Icons.mic_rounded,
                     color: _isListening
                         ? const Color(0xFFD8B4FE)
                         : AppColors.primaryLight,
@@ -594,7 +610,10 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
             filled: true,
             fillColor: AppColors.darkBackground,
             hintText: l10n.voiceTranscriptHint,
-            hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+            hintStyle: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 13,
+            ),
             contentPadding: const EdgeInsets.all(12),
             suffixIcon: hasTranscript
                 ? IconButton(
@@ -629,7 +648,7 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
                   backgroundColor: AppColors.darkSurfaceVariant,
                   side: const BorderSide(color: AppColors.darkBorder),
                   label: Text(
-                    phrase.length > 38 ? '${phrase.substring(0, 38)}…' : phrase,
+                    phrase,
                     style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.textSecondary,
@@ -737,54 +756,25 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
         ),
         const SizedBox(height: 18),
 
-        // Bottom Actions: Edit in Form vs 1-Tap Save
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.darkBorder),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.tune_rounded, size: 17),
-                label: Text(
-                  l10n.editInForm,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-                onPressed: _openInManualForm,
+        // Bottom Action: Review & validate in Manual Entry Form
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
-                label: Text(
-                  l10n.confirmAndAddLog,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-                onPressed: hasTranscript ? _saveVoiceLogDirectly : null,
-              ),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+            label: Text(
+              l10n.continueToForm,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
             ),
-          ],
+            onPressed: hasTranscript ? _openInManualForm : null,
+          ),
         ),
       ],
     );

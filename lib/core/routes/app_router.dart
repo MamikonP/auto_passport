@@ -24,34 +24,32 @@ part 'app_router.gr.dart';
 @AutoRouterConfig(replaceInRouteName: 'View|Screen|Page,Route')
 class AppRouter extends RootStackRouter {
   @override
-  RouteType get defaultRouteType => const RouteType.material();
+  RouteType get defaultRouteType =>
+      RouteType.custom(customRouteBuilder: _buildMaterialRoute);
+
+  static Route<T> _buildMaterialRoute<T>(
+    BuildContext context,
+    Widget child,
+    AutoRoutePage<T> page,
+  ) {
+    return MaterialPageRoute<T>(
+      settings: page,
+      fullscreenDialog: page.fullscreenDialog,
+      maintainState: page.maintainState,
+      allowSnapshotting: page.allowSnapshotting,
+      builder: (_) => child,
+    );
+  }
 
   @override
   List<AutoRoute> get routes => [
-        AutoRoute(
-          page: MainShellRoute.page,
-          initial: true,
-        ),
-        AutoRoute(
-          page: GarageManagerRoute.page,
-        ),
-        AutoRoute(
-          page: AddNewVehicleRoute.page,
-        ),
-        AutoRoute(
-          page: TimelineFeedRoute.page,
-        ),
-        AutoRoute(
-          page: RecordDetailRoute.page,
-        ),
-        AutoRoute(
-          page: ManualEntryFormRoute.page,
-        ),
-        AutoRoute(
-          page: DossierHubRoute.page,
-        ),
-        AutoRoute(
-          page: SettingsRoute.page,
-        ),
-      ];
+    AutoRoute(page: MainShellRoute.page, initial: true),
+    AutoRoute(page: GarageManagerRoute.page),
+    AutoRoute(page: AddNewVehicleRoute.page),
+    AutoRoute(page: TimelineFeedRoute.page),
+    AutoRoute(page: RecordDetailRoute.page),
+    AutoRoute(page: ManualEntryFormRoute.page),
+    AutoRoute(page: DossierHubRoute.page),
+    AutoRoute(page: SettingsRoute.page),
+  ];
 }

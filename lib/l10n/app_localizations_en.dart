@@ -332,6 +332,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editInForm => 'Edit in Form';
 
   @override
+  String get continueToForm => 'Continue to Form';
+
+  @override
   String get confirmAndAddLog => 'Confirm & Add Log';
 
   @override
@@ -961,4 +964,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get restorePurchasesFailedToast =>
       'Could not restore purchases. Please try again.';
+
+  @override
+  String get noVehicleForLogTitle => 'No Vehicle Registered';
+
+  @override
+  String get noVehicleForLogMessage =>
+      'Please register a vehicle in your garage before logging a service record.';
 }

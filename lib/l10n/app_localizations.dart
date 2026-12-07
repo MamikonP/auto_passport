@@ -682,6 +682,12 @@ abstract class AppLocalizations {
   /// **'Edit in Form'**
   String get editInForm;
 
+  /// No description provided for @continueToForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Form'**
+  String get continueToForm;
+
   /// No description provided for @confirmAndAddLog.
   ///
   /// In en, this message translates to:
@@ -1791,6 +1797,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not restore purchases. Please try again.'**
   String get restorePurchasesFailedToast;
+
+  /// No description provided for @noVehicleForLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Vehicle Registered'**
+  String get noVehicleForLogTitle;
+
+  /// No description provided for @noVehicleForLogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please register a vehicle in your garage before logging a service record.'**
+  String get noVehicleForLogMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -332,6 +332,9 @@ class AppLocalizationsHy extends AppLocalizations {
   String get editInForm => 'Խմբագրել ձևում';
 
   @override
+  String get continueToForm => 'Շարունակել ձևում';
+
+  @override
   String get confirmAndAddLog => 'Հաստատել և Ավելացնել';
 
   @override
@@ -968,4 +971,11 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get restorePurchasesFailedToast =>
       'Չհաջողվեց վերականգնել գնումները։ Խնդրում ենք կրկին փորձել։';
+
+  @override
+  String get noVehicleForLogTitle => 'Գրանցված մեքենա չկա';
+
+  @override
+  String get noVehicleForLogMessage =>
+      'Խնդրում ենք նախ ավելացնել մեքենա ձեր ավտոտնակում՝ սպասարկման գրառում ավելացնելու համար։';
 }

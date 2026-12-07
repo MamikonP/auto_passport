@@ -170,6 +170,7 @@
   "costLabel": "Cost",
   "workshopLabel": "Workshop",
   "editInForm": "Edit in Form",
+  "continueToForm": "Continue to Form",
   "confirmAndAddLog": "Confirm & Add Log",
   "serviceLogAddedTitle": "Service Log Added to Timeline!",
   "serviceLogAddedSubtitle": "Your voice note was parsed and saved to your vehicle history:",
@@ -509,5 +510,7 @@
   "upgradeActionLabel": "Upgrade",
   "resetLocalDatabaseConsumableWarning": "Are you sure you want to clear all data? All registered vehicles and service records will be erased.\n\nWarning: You have a one-time per-car PDF pass stored locally. Clearing local storage may remove access to it (export an encrypted backup first to keep it). Pro subscriptions are safely restored from the store.",
   "noPurchasesToRestoreToast": "No active subscriptions found to restore",
-  "restorePurchasesFailedToast": "Could not restore purchases. Please try again."
+  "restorePurchasesFailedToast": "Could not restore purchases. Please try again.",
+  "noVehicleForLogTitle": "No Vehicle Registered",
+  "noVehicleForLogMessage": "Please register a vehicle in your garage before logging a service record."
 }
