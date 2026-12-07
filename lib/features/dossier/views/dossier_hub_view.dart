@@ -230,7 +230,16 @@ class DossierHubView extends StatelessWidget {
                           ? null
                           : () async {
                               try {
-                                bool canDownload = isUnlocked;
+                                final billing = Locator.billingController;
+                                final hasPerCarPass = billing.unlockedVehicleIds
+                                    .contains(vehicle.id);
+                                if (billing.isProSubscribed && !hasPerCarPass) {
+                                  await billing.syncSubscriptionStatus();
+                                  if (!context.mounted) return;
+                                }
+
+                                bool canDownload = billing
+                                    .isDossierUnlockedForVehicle(vehicle.id);
                                 if (!canDownload) {
                                   canDownload = await BillingPaywallSheet.show(
                                     context,

@@ -96,9 +96,12 @@ class GarageManagerView extends StatelessWidget {
               GarageRegisterCard(
                 isEmpty: items.isEmpty,
                 onTap: () async {
-                  final canAdd = Locator.billingController.canAddVehicle(
-                    items.length,
-                  );
+                  final billing = Locator.billingController;
+                  if (items.isNotEmpty && billing.isProSubscribed) {
+                    await billing.syncSubscriptionStatus();
+                    if (!context.mounted) return;
+                  }
+                  final canAdd = billing.canAddVehicle(items.length);
                   if (!canAdd) {
                     final upgraded = await BillingPaywallSheet.show(context);
                     if (!upgraded || !context.mounted) return;

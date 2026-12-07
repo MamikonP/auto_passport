@@ -89,6 +89,11 @@ abstract class _BillingControllerBase with Store {
     return result;
   }
 
+  Future<void> syncSubscriptionStatus() async {
+    await _billingService.syncSubscriptionStatus();
+    _onStateUpdate(_billingService.currentState);
+  }
+
   @action
   Future<void> mergeUnlockedVehicleIds(Iterable<String> vehicleIds) async {
     await _billingService.mergeUnlockedVehicleIds(vehicleIds);

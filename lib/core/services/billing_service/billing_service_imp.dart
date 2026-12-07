@@ -28,6 +28,9 @@ class BillingServiceImp implements BillingService {
   String? _pendingVehicleIdForPass;
   Completer<bool>? _activePurchaseCompleter;
   Completer<RestorePurchasesResult>? _restoreCompleter;
+  Completer<void>? _syncCompleter;
+  Future<void>? _activeSyncFuture;
+  bool _sawActiveSubInCurrentSync = false;
   bool _initialized = false;
 
   BillingServiceImp({
@@ -83,9 +86,7 @@ class BillingServiceImp implements BillingService {
         // status dynamically synced with Play Console on every launch.
         // On iOS, StoreKit 1 restorePurchases() can prompt for Apple ID login,
         // so iOS restores on-demand via the Restore Purchases button.
-        if (!kIsWeb && Platform.isAndroid) {
-          await restorePurchases();
-        }
+        await syncSubscriptionStatus();
       }
     } catch (e) {
       debugPrint('BillingService init store check failed: $e');
@@ -286,11 +287,69 @@ class BillingServiceImp implements BillingService {
   }
 
   @override
+  Future<void> syncSubscriptionStatus() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    if (!_state.isStoreAvailable || _state.isPurchasing) return;
+    if (_activeSyncFuture != null) {
+      await _activeSyncFuture;
+      return;
+    }
+
+    final future = _performAndroidSubscriptionSync();
+    _activeSyncFuture = future;
+    try {
+      await future;
+    } finally {
+      _activeSyncFuture = null;
+    }
+  }
+
+  Future<void> _performAndroidSubscriptionSync() async {
+    _sawActiveSubInCurrentSync = false;
+    _syncCompleter = Completer<void>();
+    try {
+      await _iap.restorePurchases();
+      await _syncCompleter!.future.timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {},
+      );
+      if (!_sawActiveSubInCurrentSync && _state.isProSubscribed) {
+        _emit(
+          _state.copyWith(
+            isProSubscribed: false,
+            activeSubscriptionProductId: null,
+          ),
+        );
+        await _persistEntitlements();
+      }
+    } catch (e) {
+      debugPrint('BillingService syncSubscriptionStatus error: $e');
+    } finally {
+      _syncCompleter = null;
+    }
+  }
+
+  @override
   Future<RestorePurchasesResult> restorePurchases() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: null));
     try {
       if (_state.isStoreAvailable) {
-        if (!kIsWeb && Platform.isAndroid) {
+        _sawActiveSubInCurrentSync = false;
+        _restoreCompleter = Completer<RestorePurchasesResult>();
+        await _iap.restorePurchases();
+
+        final result = await _restoreCompleter!.future.timeout(
+          const Duration(seconds: 3),
+          onTimeout: () => _sawActiveSubInCurrentSync
+              ? RestorePurchasesResult.restored
+              : RestorePurchasesResult.nothingToRestore,
+        );
+        _restoreCompleter = null;
+
+        if (!kIsWeb &&
+            Platform.isAndroid &&
+            !_sawActiveSubInCurrentSync &&
+            _state.isProSubscribed) {
           _emit(
             _state.copyWith(
               isProSubscribed: false,
@@ -299,16 +358,6 @@ class BillingServiceImp implements BillingService {
           );
           await _persistEntitlements();
         }
-        _restoreCompleter = Completer<RestorePurchasesResult>();
-        await _iap.restorePurchases();
-
-        final result = await _restoreCompleter!.future.timeout(
-          const Duration(seconds: 3),
-          onTimeout: () => _state.isProSubscribed
-              ? RestorePurchasesResult.restored
-              : RestorePurchasesResult.nothingToRestore,
-        );
-        _restoreCompleter = null;
         return result;
       } else {
         await _loadPersistedEntitlements();
@@ -351,6 +400,12 @@ class BillingServiceImp implements BillingService {
           }
           _emit(_state.copyWith(isPurchasing: false, errorMessage: null));
           _completePendingPurchase(true);
+          if (BillingProductIds.subscriptionIds.contains(purchase.productID)) {
+            _sawActiveSubInCurrentSync = true;
+            if (_syncCompleter != null && !_syncCompleter!.isCompleted) {
+              _syncCompleter!.complete();
+            }
+          }
           if (purchase.status == PurchaseStatus.restored &&
               _restoreCompleter != null &&
               !_restoreCompleter!.isCompleted) {

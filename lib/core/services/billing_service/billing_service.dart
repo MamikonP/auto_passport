@@ -56,6 +56,10 @@ abstract interface class BillingService {
   /// Restores previous store purchases and subscriptions.
   Future<RestorePurchasesResult> restorePurchases();
 
+  /// Silently re-verifies active subscription status with the store without
+  /// prompting for sign-in (revokes local Pro status if expired/canceled).
+  Future<void> syncSubscriptionStatus();
+
   /// Merges unlocked per-car pass IDs (e.g. from an encrypted sync backup).
   Future<void> mergeUnlockedVehicleIds(Iterable<String> vehicleIds);
 

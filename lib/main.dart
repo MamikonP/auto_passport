@@ -21,15 +21,30 @@ class AutoPassportApp extends StatefulWidget {
   State<AutoPassportApp> createState() => _AutoPassportAppState();
 }
 
-class _AutoPassportAppState extends State<AutoPassportApp> {
+class _AutoPassportAppState extends State<AutoPassportApp>
+    with WidgetsBindingObserver {
   late final AppRouter _appRouter;
   late final RouterConfig<Object> _routerConfig;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _appRouter = AppRouter();
     _routerConfig = _appRouter.config();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      Locator.billingController.syncSubscriptionStatus();
+    }
   }
 
   @override
