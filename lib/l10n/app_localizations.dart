@@ -1387,8 +1387,20 @@ abstract class AppLocalizations {
   /// No description provided for @verifiedEntriesBadge.
   ///
   /// In en, this message translates to:
-  /// **'VERIFIED ({count} ENTRIES)'**
+  /// **'{count} DOSSIER ENTRIES'**
   String verifiedEntriesBadge(int count);
+
+  /// No description provided for @dossierNoEntriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least one service record to generate a Certified PDF Dossier.'**
+  String get dossierNoEntriesHint;
+
+  /// No description provided for @addServiceLogToExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Service Log to Export PDF'**
+  String get addServiceLogToExportPdf;
 
   /// No description provided for @vinAndMileageSummary.
   ///

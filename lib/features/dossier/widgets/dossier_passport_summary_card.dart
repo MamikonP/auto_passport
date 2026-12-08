@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/models/vehicle_model.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
@@ -81,27 +82,40 @@ class DossierPassportSummaryCard extends StatelessWidget {
           const SizedBox(height: 12),
           const Divider(color: AppColors.darkDivider, height: 1),
           const SizedBox(height: 10),
-          ...includedRecords.take(3).map((r) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('• ', style: TextStyle(color: AppColors.verified, fontSize: 13)),
-                  Expanded(
-                    child: Text(
-                      '${r.formattedDate}: ${r.title} — ${r.proofBadges.isNotEmpty ? r.proofBadges.first : l10n.loggedFallbackBadge}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFFE2E8F0),
-                        height: 1.3,
+          if (includedRecords.isEmpty)
+            Text(
+              l10n.dossierNoEntriesHint,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textMuted,
+                height: 1.35,
+              ),
+            )
+          else
+            ...includedRecords.take(3).map((r) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Text(
+                      '• ',
+                      style: TextStyle(color: AppColors.verified, fontSize: 13),
+                    ),
+                    Expanded(
+                      child: Text(
+                        '${r.formattedDate}: ${r.title}${r.proofImagePaths.isNotEmpty ? ' • ${r.proofImagePaths.length} photo${r.proofImagePaths.length == 1 ? '' : 's'}' : ''}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFFE2E8F0),
+                          height: 1.3,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          }),
+                  ],
+                ),
+              );
+            }),
         ],
       ),
     );

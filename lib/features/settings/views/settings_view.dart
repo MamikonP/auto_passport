@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/models/vehicle_model.dart';
@@ -20,6 +21,8 @@ import '../widgets/settings_segmented_group.dart';
 @RoutePage()
 class SettingsView extends StatelessWidget {
   final SettingsController? controller;
+
+  static Future<PackageInfo>? _packageInfoFuture;
 
   const SettingsView({super.key, this.controller});
 
@@ -43,17 +46,26 @@ class SettingsView extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        actions: const [
+        actions: [
           Padding(
-            padding: EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 16),
             child: Center(
-              child: Text(
-                'v1.2.0',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textMuted,
-                ),
+              child: FutureBuilder<PackageInfo>(
+                future: _packageInfoFuture ??= PackageInfo.fromPlatform(),
+                builder: (context, snapshot) {
+                  final version = snapshot.data?.version;
+                  if (version == null || version.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Text(
+                    'v$version',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textMuted,
+                    ),
+                  );
+                },
               ),
             ),
           ),

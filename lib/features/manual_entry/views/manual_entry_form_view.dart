@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/models/vehicle_model.dart';
@@ -135,6 +139,115 @@ class _ManualEntryFormViewState extends State<ManualEntryFormView> {
     _mechanicController.dispose();
     _oemNumberController.dispose();
     super.dispose();
+  }
+
+  Future<void> _showProofPhotoPickerSheet() async {
+    final l10n = AppLocalizations.of(context)!;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.darkSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.darkBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Text(
+                  l10n.proofAttachmentsLabel,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(
+                    Icons.camera_alt_rounded,
+                    color: AppColors.primaryLight,
+                  ),
+                  title: Text(
+                    l10n.takePhoto,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.photo_library_rounded,
+                    color: AppColors.primaryLight,
+                  ),
+                  title: Text(
+                    l10n.chooseFromGallery,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onTap: () =>
+                      Navigator.of(sheetContext).pop(ImageSource.gallery),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (source == null || !mounted) return;
+    await _pickAndStoreProofPhoto(source);
+  }
+
+  Future<void> _pickAndStoreProofPhoto(ImageSource source) async {
+    final l10n = AppLocalizations.of(context)!;
+    final pickedPath = source == ImageSource.camera
+        ? await Locator.mediaService.captureFromCamera()
+        : await Locator.mediaService.pickFromGallery();
+
+    if (pickedPath == null || pickedPath.isEmpty || !mounted) return;
+
+    var finalPath = pickedPath;
+    try {
+      final docsDir = await getApplicationDocumentsDirectory();
+      final proofDir = Directory('${docsDir.path}/proof_photos');
+      if (!proofDir.existsSync()) {
+        await proofDir.create(recursive: true);
+      }
+      final dotIndex = pickedPath.lastIndexOf('.');
+      final ext = dotIndex != -1 ? pickedPath.substring(dotIndex) : '.jpg';
+      final targetPath =
+          '${proofDir.path}/proof_${DateTime.now().millisecondsSinceEpoch}$ext';
+      await File(pickedPath).copy(targetPath);
+      finalPath = targetPath;
+    } catch (_) {
+      // Keep original path if copying fails.
+    }
+
+    if (!mounted) return;
+    _controller.addProofImage(finalPath);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.photoProofAttachedToast),
+        backgroundColor: AppColors.verified,
+        duration: const Duration(seconds: 1),
+      ),
+    );
   }
 
   void _saveRecord() {
@@ -574,7 +687,7 @@ class _ManualEntryFormViewState extends State<ManualEntryFormView> {
               ),
               const SizedBox(height: 16),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: CustomTextField(
@@ -801,25 +914,19 @@ class _ManualEntryFormViewState extends State<ManualEntryFormView> {
               const SizedBox(height: 10),
               Observer(
                 builder: (_) => Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    ..._controller.proofBadges.map((badge) {
+                    ..._controller.proofImagePaths.map((path) {
                       return ManualEntryAttachmentThumbnail(
-                        label: badge,
+                        imagePath: path,
                         onDelete: () {
-                          _controller.removeAttachment(badge);
+                          _controller.removeProofImage(path);
                         },
                       );
                     }),
                     ManualEntryAddPhotoButton(
-                      onTap: () {
-                        _controller.addAttachment('Photo Proof');
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.photoProofAttachedToast),
-                            duration: const Duration(seconds: 1),
-                          ),
-                        );
-                      },
+                      onTap: _showProofPhotoPickerSheet,
                     ),
                   ],
                 ),

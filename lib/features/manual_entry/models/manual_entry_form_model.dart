@@ -13,7 +13,7 @@ class ManualEntryFormModel {
   final Currency currency;
   final String mechanicName;
   final String partsOemNumber;
-  final List<String> proofBadges;
+  final List<String> proofImagePaths;
 
   const ManualEntryFormModel({
     this.id,
@@ -28,7 +28,7 @@ class ManualEntryFormModel {
     required this.currency,
     required this.mechanicName,
     this.partsOemNumber = '',
-    required this.proofBadges,
+    this.proofImagePaths = const [],
   });
 
   double get totalCost => partsCost + laborCost;
@@ -59,11 +59,8 @@ class ManualEntryFormModel {
       facilityType: isFormal ? 'Official Dealership / Store' : 'Private Garage',
       category: category,
       proofClassification: proofClassification,
-      proofBadges: List.from(proofBadges),
+      proofImagePaths: List.from(proofImagePaths),
       isVerified: true,
-      verificationNotes: isFormal
-          ? 'Verified with official store invoice${trimmedOem.isNotEmpty ? ' (Ref: $trimmedOem)' : ''} and digital timestamp.'
-          : 'Stamped with digital verification hash, mechanic photo proof, and location metadata.',
     );
   }
 }

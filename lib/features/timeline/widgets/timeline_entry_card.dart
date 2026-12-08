@@ -1,10 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/timeline_models.dart';
-import 'timeline_proof_badge.dart';
 
 class TimelineEntryCard extends StatelessWidget {
   final TimelineEntryModel item;
@@ -100,15 +101,31 @@ class TimelineEntryCard extends StatelessWidget {
                         height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    if (record.proofBadges.isNotEmpty)
+                    if (record.proofImagePaths.isNotEmpty) ...[
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 6,
-                        runSpacing: 4,
-                        children: record.proofBadges.map((badge) {
-                          return TimelineProofBadge(badge: badge);
-                        }).toList(),
+                        runSpacing: 6,
+                        children: record.proofImagePaths
+                            .where(
+                              (path) =>
+                                  path.isNotEmpty && File(path).existsSync(),
+                            )
+                            .take(4)
+                            .map((path) {
+                              return ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.file(
+                                  File(path),
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                ),
+                              );
+                            })
+                            .toList(),
                       ),
+                    ],
                     const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

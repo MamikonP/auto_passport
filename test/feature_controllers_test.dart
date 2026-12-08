@@ -109,7 +109,7 @@ void main() {
         facilityLocation: 'Yerevan',
         category: ServiceCategory.engine,
         proofClassification: ProofClassification.formalStoreReceipt,
-        proofBadges: const ['Store Invoice OCR'],
+        proofImagePaths: const ['/tmp/store_invoice.jpg'],
         isVerified: true,
         verificationNotes: 'Official receipt verified',
       );
@@ -124,7 +124,7 @@ void main() {
       expect(fromJson.laborCost, 10000);
       expect(fromJson.category, ServiceCategory.engine);
       expect(fromJson.proofClassification, ProofClassification.formalStoreReceipt);
-      expect(fromJson.proofBadges, ['Store Invoice OCR']);
+      expect(fromJson.proofImagePaths, ['/tmp/store_invoice.jpg']);
       expect(fromJson.isVerified, isTrue);
     });
 

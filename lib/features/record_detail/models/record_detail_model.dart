@@ -26,9 +26,7 @@ class RecordBreakdownModel {
       record.partsOemNumber.isNotEmpty ? record.partsOemNumber : 'OEM Spec';
   String get facilityName => record.facilityName;
   String get facilityType => record.facilityType;
-  String get verificationNotes => record.verificationNotes.isNotEmpty
-      ? record.verificationNotes
-      : 'Stamped with timestamp and geo-location metadata. Photo of parts box includes serial code recognized by buyer validation engine.';
+  String get verificationNotes => record.verificationNotes;
 
   String _formatCurrency(double amount) => currency.format(amount);
 

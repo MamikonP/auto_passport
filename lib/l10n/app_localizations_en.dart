@@ -724,8 +724,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String verifiedEntriesBadge(int count) {
-    return 'VERIFIED ($count ENTRIES)';
+    return '$count DOSSIER ENTRIES';
   }
+
+  @override
+  String get dossierNoEntriesHint =>
+      'Log at least one service record to generate a Certified PDF Dossier.';
+
+  @override
+  String get addServiceLogToExportPdf => 'Add a Service Log to Export PDF';
 
   @override
   String vinAndMileageSummary(String vin, String mileage) {

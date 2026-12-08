@@ -724,8 +724,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String verifiedEntriesBadge(int count) {
-    return 'ПОДТВЕРЖДЕНО ($count ЗАПИСЕЙ)';
+    return '$count ЗАПИСЕЙ В ДОСЬЕ';
   }
+
+  @override
+  String get dossierNoEntriesHint =>
+      'Добавьте хотя бы одну запись о сервисе, чтобы создать PDF-досье.';
+
+  @override
+  String get addServiceLogToExportPdf => 'Добавьте запись для экспорта PDF';
 
   @override
   String vinAndMileageSummary(String vin, String mileage) {

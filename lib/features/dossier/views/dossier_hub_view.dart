@@ -11,7 +11,6 @@ import '../controllers/dossier_controller.dart';
 import '../widgets/dossier_customization_card.dart';
 import '../widgets/dossier_empty_view.dart';
 import '../widgets/dossier_passport_summary_card.dart';
-import '../widgets/dossier_public_link_card.dart';
 
 @RoutePage()
 class DossierHubView extends StatelessWidget {
@@ -29,6 +28,7 @@ class DossierHubView extends StatelessWidget {
         final vehicle = activeController.activeVehicle;
         final hasVehicle = vehicle != null;
         final isUnlocked = activeController.isDossierUnlockedForActiveVehicle;
+        final hasIncludedEntries = activeController.includedRecords.isNotEmpty;
 
         return Scaffold(
           backgroundColor: AppColors.darkBackground,
@@ -45,7 +45,7 @@ class DossierHubView extends StatelessWidget {
               ),
             ),
             actions: [
-              if (hasVehicle)
+              if (hasVehicle && hasIncludedEntries)
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
                   child: Center(
@@ -78,10 +78,6 @@ class DossierHubView extends StatelessWidget {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                   children: [
-                    DossierPublicLinkCard(
-                      publicUrl: activeController.publicUrl,
-                    ),
-                    const SizedBox(height: 16),
                     DossierPassportSummaryCard(
                       vehicle: vehicle,
                       displayDistanceUnit: activeController.distanceUnit,
@@ -104,9 +100,9 @@ class DossierHubView extends StatelessWidget {
                       onTap: isUnlocked
                           ? null
                           : () => BillingPaywallSheet.show(
-                                context,
-                                vehicle: vehicle,
-                              ),
+                              context,
+                              vehicle: vehicle,
+                            ),
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -196,6 +192,8 @@ class DossierHubView extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor: AppColors.darkSurfaceVariant,
+                        disabledForegroundColor: AppColors.textMuted,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -210,23 +208,27 @@ class DossierHubView extends StatelessWidget {
                               ),
                             )
                           : Icon(
-                              isUnlocked
-                                  ? Icons.download_rounded
-                                  : Icons.lock_open_rounded,
+                              !hasIncludedEntries
+                                  ? Icons.info_outline_rounded
+                                  : (isUnlocked
+                                        ? Icons.download_rounded
+                                        : Icons.lock_open_rounded),
                               size: 20,
                             ),
                       label: Text(
-                        isUnlocked
-                            ? l10n.downloadCertifiedPdfDossier
-                            : l10n.unlockAndDownloadPdfButton(
-                                activeController.vehiclePassPrice,
-                              ),
+                        !hasIncludedEntries
+                            ? l10n.addServiceLogToExportPdf
+                            : (isUnlocked
+                                  ? l10n.downloadCertifiedPdfDossier
+                                  : l10n.unlockAndDownloadPdfButton(
+                                      activeController.vehiclePassPrice,
+                                    )),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      onPressed: activeController.isBusy
+                      onPressed: activeController.isBusy || !hasIncludedEntries
                           ? null
                           : () async {
                               try {

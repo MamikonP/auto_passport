@@ -1,4 +1,5 @@
 import 'package:mobx/mobx.dart';
+
 import '../../../core/di/locator.dart';
 import '../../../core/enums/currency.dart';
 import '../../../core/enums/distance_unit.dart';
@@ -13,7 +14,8 @@ import '../models/manual_entry_form_model.dart';
 part 'manual_entry_controller.g.dart';
 
 // ignore: library_private_types_in_public_api
-class ManualEntryController = _ManualEntryControllerBase with _$ManualEntryController;
+class ManualEntryController = _ManualEntryControllerBase
+    with _$ManualEntryController;
 
 abstract class _ManualEntryControllerBase with Store {
   final ServiceRecordRepository _serviceRecordRepository;
@@ -22,8 +24,9 @@ abstract class _ManualEntryControllerBase with Store {
   _ManualEntryControllerBase({
     ServiceRecordRepository? serviceRecordRepository,
     VehicleRepository? vehicleRepository,
-  })  : _serviceRecordRepository = serviceRecordRepository ?? Locator.serviceRecordRepository,
-        _vehicleRepository = vehicleRepository ?? Locator.vehicleRepository;
+  }) : _serviceRecordRepository =
+           serviceRecordRepository ?? Locator.serviceRecordRepository,
+       _vehicleRepository = vehicleRepository ?? Locator.vehicleRepository;
 
   @observable
   ProofClassification proofClassification = ProofClassification.informalMaster;
@@ -32,7 +35,7 @@ abstract class _ManualEntryControllerBase with Store {
   ServiceCategory selectedCategory = ServiceCategory.suspension;
 
   @observable
-  DateTime serviceDate = DateTime(2026, 10, 24);
+  DateTime serviceDate = DateTime.now();
 
   @observable
   Currency selectedCurrency = Currency.amd;
@@ -41,7 +44,7 @@ abstract class _ManualEntryControllerBase with Store {
   DistanceUnit selectedDistanceUnit = DistanceUnit.km;
 
   @observable
-  ObservableList<String> proofBadges = ObservableList<String>.of(['Part Box', 'Idram Transfer']);
+  ObservableList<String> proofImagePaths = ObservableList<String>();
 
   VoiceParsedServiceLog? _pendingVoiceLog;
 
@@ -56,9 +59,6 @@ abstract class _ManualEntryControllerBase with Store {
       selectedCategory = log.category;
       selectedCurrency = log.currency;
       serviceDate = DateTime.now();
-      if (!proofBadges.contains('Voice Quick Log')) {
-        proofBadges.insert(0, 'Voice Quick Log');
-      }
     }
     return log;
   }
@@ -67,6 +67,7 @@ abstract class _ManualEntryControllerBase with Store {
   void initializeWithProofType(String? proofType) {
     selectedCurrency = Locator.settingsRepository.displayCurrency;
     selectedDistanceUnit = Locator.settingsRepository.distanceUnit;
+    proofImagePaths.clear();
     if (proofType == 'paper_receipt') {
       setClassification(ProofClassification.formalStoreReceipt);
     } else {
@@ -81,22 +82,12 @@ abstract class _ManualEntryControllerBase with Store {
     serviceDate = record.date;
     selectedCurrency = record.currency;
     selectedDistanceUnit = record.distanceUnit;
-    proofBadges = ObservableList<String>.of(record.proofBadges);
+    proofImagePaths = ObservableList<String>.of(record.proofImagePaths);
   }
 
   @action
   void setClassification(ProofClassification val) {
     proofClassification = val;
-    final hasCustomPhoto = proofBadges.contains('Photo Proof');
-    proofBadges.clear();
-    if (val == ProofClassification.formalStoreReceipt) {
-      proofBadges.addAll(['Store Invoice', 'Warranty Stamp']);
-    } else {
-      proofBadges.addAll(['Part Box', 'Idram Transfer']);
-    }
-    if (hasCustomPhoto) {
-      proofBadges.add('Photo Proof');
-    }
   }
 
   @action
@@ -112,15 +103,15 @@ abstract class _ManualEntryControllerBase with Store {
   void setDistanceUnit(DistanceUnit val) => selectedDistanceUnit = val;
 
   @action
-  void addAttachment(String badge) {
-    if (!proofBadges.contains(badge)) {
-      proofBadges.add(badge);
+  void addProofImage(String imagePath) {
+    if (!proofImagePaths.contains(imagePath)) {
+      proofImagePaths.add(imagePath);
     }
   }
 
   @action
-  void removeAttachment(String badge) {
-    proofBadges.remove(badge);
+  void removeProofImage(String imagePath) {
+    proofImagePaths.remove(imagePath);
   }
 
   @action
@@ -144,12 +135,15 @@ abstract class _ManualEntryControllerBase with Store {
       currency: selectedCurrency,
       mechanicName: mechanicName,
       partsOemNumber: partsOemNumber,
-      proofBadges: proofBadges.toList(),
+      proofImagePaths: proofImagePaths.toList(),
     );
 
     final record = form.toServiceRecord();
-    final targetVehicleId = _vehicleRepository.activeVehicleId ??
-        (_vehicleRepository.vehicles.isNotEmpty ? _vehicleRepository.vehicles.first.id : null);
+    final targetVehicleId =
+        _vehicleRepository.activeVehicleId ??
+        (_vehicleRepository.vehicles.isNotEmpty
+            ? _vehicleRepository.vehicles.first.id
+            : null);
     if (targetVehicleId != null) {
       _serviceRecordRepository.addRecord(targetVehicleId, record);
     }
@@ -180,7 +174,7 @@ abstract class _ManualEntryControllerBase with Store {
       currency: selectedCurrency,
       mechanicName: mechanicName,
       partsOemNumber: partsOemNumber,
-      proofBadges: proofBadges.toList(),
+      proofImagePaths: proofImagePaths.toList(),
     );
 
     final targetVehicleId =

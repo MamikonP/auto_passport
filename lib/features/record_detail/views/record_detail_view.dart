@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -6,12 +8,12 @@ import '../../../core/di/locator.dart';
 import '../../../core/enums/proof_classification.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimensions.dart';
 import '../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../controllers/record_detail_controller.dart';
 import '../widgets/record_facility_card.dart';
 import '../widgets/record_investment_card.dart';
-import '../widgets/record_verification_card.dart';
 
 @RoutePage()
 class RecordDetailView extends StatelessWidget {
@@ -118,12 +120,25 @@ class RecordDetailView extends StatelessWidget {
                         final isFormal =
                             record.proofClassification ==
                             ProofClassification.formalStoreReceipt;
+                        final hasPhotoProof = record.proofImagePaths.any(
+                          (p) => p.trim().isNotEmpty && File(p).existsSync(),
+                        );
                         final badgeColor = isFormal
                             ? AppColors.verified
                             : AppColors.warning;
                         final badgeBg = isFormal
                             ? AppColors.verifiedBg
                             : AppColors.warningBg;
+                        final badgeIcon = isFormal
+                            ? Icons.receipt_long_rounded
+                            : (hasPhotoProof
+                                  ? Icons.verified_rounded
+                                  : Icons.handyman_rounded);
+                        final badgeLabel = isFormal
+                            ? l10n.officialStoreReceiptBadge
+                            : (hasPhotoProof
+                                  ? l10n.photoVerifiedPartBadge
+                                  : l10n.informalMasterProof.toUpperCase());
                         return Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -137,18 +152,10 @@ class RecordDetailView extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                isFormal
-                                    ? Icons.receipt_long_rounded
-                                    : Icons.verified_rounded,
-                                size: 12,
-                                color: badgeColor,
-                              ),
+                              Icon(badgeIcon, size: 12, color: badgeColor),
                               const SizedBox(width: 4),
                               Text(
-                                isFormal
-                                    ? l10n.officialStoreReceiptBadge
-                                    : l10n.photoVerifiedPartBadge,
+                                badgeLabel,
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
@@ -161,27 +168,22 @@ class RecordDetailView extends StatelessWidget {
                         );
                       },
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+                    _buildMetaPill(
+                      icon: Icons.speed_rounded,
+                      label: l10n.odometerValueBadge(
+                        breakdown.formattedMileage,
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.darkSurfaceVariant,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppColors.darkBorder,
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        l10n.odometerValueBadge(breakdown.formattedMileage),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
+                    ),
+                    _buildMetaPill(
+                      icon: Icons.calendar_today_rounded,
+                      label: record.formattedDate,
+                    ),
+                    _buildMetaPill(
+                      icon: Icons.category_outlined,
+                      label:
+                          Localizations.localeOf(context).languageCode == 'hy'
+                          ? record.category.hyName
+                          : record.category.enName,
                     ),
                   ],
                 ),
@@ -199,8 +201,10 @@ class RecordDetailView extends StatelessWidget {
                 RecordInvestmentCard(breakdown: breakdown),
                 const SizedBox(height: 16),
                 RecordFacilityCard(breakdown: breakdown),
-                const SizedBox(height: 16),
-                RecordVerificationCard(breakdown: breakdown),
+                if (record.proofImagePaths.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _buildProofAttachmentsCard(context, record.proofImagePaths),
+                ],
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
@@ -293,6 +297,125 @@ class RecordDetailView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildMetaPill({required IconData icon, required String label}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.darkSurfaceVariant,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.darkBorder, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: AppColors.textMuted),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProofAttachmentsCard(
+    BuildContext context,
+    List<String> proofImagePaths,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final existingImages = proofImagePaths
+        .map((p) => p.trim())
+        .where((p) => p.isNotEmpty && File(p).existsSync())
+        .toList();
+
+    if (existingImages.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.darkSurface,
+        borderRadius: AppDimensions.borderRadiusLarge,
+        border: Border.all(color: AppColors.darkBorder, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.proofAttachmentsLabel.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: AppColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 110,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: existingImages.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final file = File(existingImages[index]);
+                return GestureDetector(
+                  onTap: () {
+                    showDialog<void>(
+                      context: context,
+                      builder: (dialogContext) => Dialog(
+                        backgroundColor: Colors.black,
+                        insetPadding: const EdgeInsets.all(16),
+                        child: Stack(
+                          children: [
+                            InteractiveViewer(
+                              child: Image.file(file, fit: BoxFit.contain),
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: IconButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(),
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  color: Colors.white,
+                                ),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Colors.black54,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(
+                      file,
+                      width: 110,
+                      height: 110,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -356,7 +356,9 @@
   "linkCopiedToast": "✓ Link copied to clipboard",
   "attachLinkHint": "Attach link to Auto.am or list.am listing for instant buyer credibility.",
   "officialVehicleHealthPassportHeader": "OFFICIAL VEHICLE HEALTH PASSPORT",
-  "verifiedEntriesBadge": "VERIFIED ({count} ENTRIES)",
+  "verifiedEntriesBadge": "{count} DOSSIER ENTRIES",
+  "dossierNoEntriesHint": "Log at least one service record to generate a Certified PDF Dossier.",
+  "addServiceLogToExportPdf": "Add a Service Log to Export PDF",
   "@verifiedEntriesBadge": {
     "placeholders": {
       "count": {

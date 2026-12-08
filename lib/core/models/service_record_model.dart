@@ -27,7 +27,7 @@ abstract class ServiceRecordModel with _$ServiceRecordModel {
     @Default('Yerevan') String facilityLocation,
     required ServiceCategory category,
     @Default(ProofClassification.informalMaster) ProofClassification proofClassification,
-    @Default(<String>[]) List<String> proofBadges,
+    @Default(<String>[]) List<String> proofImagePaths,
     @Default(true) bool isVerified,
     @Default(true) bool includeInDossier,
     @Default('') String verificationNotes,

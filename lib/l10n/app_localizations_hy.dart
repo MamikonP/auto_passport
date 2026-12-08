@@ -724,8 +724,16 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String verifiedEntriesBadge(int count) {
-    return 'ՀԱՍՏԱՏՎԱԾ ($count ԳՐԱՌՈՒՄ)';
+    return '$count ԴՈՍՅԵԻ ԳՐԱՌՈՒՄ';
   }
+
+  @override
+  String get dossierNoEntriesHint =>
+      'Գրանցեք առնվազն մեկ սպասարկում՝ հավաստագրված PDF դոսյե ստեղծելու համար։';
+
+  @override
+  String get addServiceLogToExportPdf =>
+      'Ավելացրեք սպասարկում՝ PDF ներբեռնելու համար';
 
   @override
   String vinAndMileageSummary(String vin, String mileage) {

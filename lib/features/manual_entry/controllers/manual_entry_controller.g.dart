@@ -103,21 +103,21 @@ mixin _$ManualEntryController on _ManualEntryControllerBase, Store {
     );
   }
 
-  late final _$proofBadgesAtom = Atom(
-    name: '_ManualEntryControllerBase.proofBadges',
+  late final _$proofImagePathsAtom = Atom(
+    name: '_ManualEntryControllerBase.proofImagePaths',
     context: context,
   );
 
   @override
-  ObservableList<String> get proofBadges {
-    _$proofBadgesAtom.reportRead();
-    return super.proofBadges;
+  ObservableList<String> get proofImagePaths {
+    _$proofImagePathsAtom.reportRead();
+    return super.proofImagePaths;
   }
 
   @override
-  set proofBadges(ObservableList<String> value) {
-    _$proofBadgesAtom.reportWrite(value, super.proofBadges, () {
-      super.proofBadges = value;
+  set proofImagePaths(ObservableList<String> value) {
+    _$proofImagePathsAtom.reportWrite(value, super.proofImagePaths, () {
+      super.proofImagePaths = value;
     });
   }
 
@@ -206,22 +206,22 @@ mixin _$ManualEntryController on _ManualEntryControllerBase, Store {
   }
 
   @override
-  void addAttachment(String badge) {
+  void addProofImage(String imagePath) {
     final _$actionInfo = _$_ManualEntryControllerBaseActionController
-        .startAction(name: '_ManualEntryControllerBase.addAttachment');
+        .startAction(name: '_ManualEntryControllerBase.addProofImage');
     try {
-      return super.addAttachment(badge);
+      return super.addProofImage(imagePath);
     } finally {
       _$_ManualEntryControllerBaseActionController.endAction(_$actionInfo);
     }
   }
 
   @override
-  void removeAttachment(String badge) {
+  void removeProofImage(String imagePath) {
     final _$actionInfo = _$_ManualEntryControllerBaseActionController
-        .startAction(name: '_ManualEntryControllerBase.removeAttachment');
+        .startAction(name: '_ManualEntryControllerBase.removeProofImage');
     try {
-      return super.removeAttachment(badge);
+      return super.removeProofImage(imagePath);
     } finally {
       _$_ManualEntryControllerBaseActionController.endAction(_$actionInfo);
     }
@@ -289,7 +289,7 @@ selectedCategory: ${selectedCategory},
 serviceDate: ${serviceDate},
 selectedCurrency: ${selectedCurrency},
 selectedDistanceUnit: ${selectedDistanceUnit},
-proofBadges: ${proofBadges}
+proofImagePaths: ${proofImagePaths}
     ''';
   }
 }

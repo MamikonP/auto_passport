@@ -20,7 +20,7 @@ class TimelineEntryModel {
   int get mileageKm => record.mileageIn(distanceUnit);
   String get formattedMileage => record.formattedMileageIn(distanceUnit);
   String get formattedCost => record.formattedCost(currency);
-  List<String> get proofBadges => record.proofBadges;
+  List<String> get proofImagePaths => record.proofImagePaths;
   ServiceCategory get category => record.category;
 
   Color get nodeColor {

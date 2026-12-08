@@ -54,10 +54,12 @@ class RecordInvestmentCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.partsBreakdownLine(
-                    breakdown.title,
-                    breakdown.partsOemNumber,
-                  ),
+                  breakdown.record.partsOemNumber.trim().isNotEmpty
+                      ? l10n.partsBreakdownLine(
+                          breakdown.title,
+                          breakdown.record.partsOemNumber.trim(),
+                        )
+                      : breakdown.title,
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -75,6 +77,34 @@ class RecordInvestmentCard extends StatelessWidget {
               ),
             ],
           ),
+          if (breakdown.record.partsOemNumber.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.oemPartOrInvoiceLabel,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  breakdown.record.partsOemNumber.trim(),
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryLight,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -73,7 +73,8 @@ class DossierPdfServiceImp implements DossierPdfService {
     );
     final formalCount = includedRecords
         .where(
-          (r) => r.proofClassification == ProofClassification.formalStoreReceipt,
+          (r) =>
+              r.proofClassification == ProofClassification.formalStoreReceipt,
         )
         .length;
     final informalCount = includedRecords.length - formalCount;
@@ -199,7 +200,7 @@ class DossierPdfServiceImp implements DossierPdfService {
               angle: -math.pi / 6,
               child: pw.Text(
                 text,
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 20,
                   fontWeight: pw.FontWeight.bold,
                   color: _navyDark,
@@ -225,7 +226,7 @@ class DossierPdfServiceImp implements DossierPdfService {
         children: [
           pw.Text(
             'AUTOPASSPORT  |  ${vehicle.year} ${vehicle.fullName.toUpperCase()}',
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 8.5,
               fontWeight: pw.FontWeight.bold,
               color: _slate700,
@@ -262,7 +263,7 @@ class DossierPdfServiceImp implements DossierPdfService {
           ),
           pw.Text(
             'Page ${context.pageNumber} of ${context.pagesCount}',
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 7.5,
               fontWeight: pw.FontWeight.bold,
               color: _slate700,
@@ -305,7 +306,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                   pw.SizedBox(width: 8),
                   pw.Text(
                     'AUTOPASSPORT  |  CERTIFIED RESALE DOSSIER',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontSize: 9,
                       fontWeight: pw.FontWeight.bold,
                       color: _primaryLight,
@@ -325,7 +326,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                 ),
                 child: pw.Text(
                   'VERIFIED PASSPORT',
-                  style: pw.TextStyle(
+                  style: const pw.TextStyle(
                     fontSize: 7.5,
                     fontWeight: pw.FontWeight.bold,
                     color: PdfColors.white,
@@ -345,7 +346,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                   children: [
                     pw.Text(
                       '${vehicle.year} ${vehicle.fullName}',
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 22,
                         fontWeight: pw.FontWeight.bold,
                         color: PdfColors.white,
@@ -406,7 +407,7 @@ class DossierPdfServiceImp implements DossierPdfService {
         children: [
           pw.Text(
             '$label: ',
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 7.5,
               fontWeight: pw.FontWeight.bold,
               color: _primaryLight,
@@ -414,7 +415,7 @@ class DossierPdfServiceImp implements DossierPdfService {
           ),
           pw.Text(
             value,
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 8,
               fontWeight: pw.FontWeight.bold,
               color: PdfColors.white,
@@ -498,7 +499,7 @@ class DossierPdfServiceImp implements DossierPdfService {
               pw.SizedBox(width: 6),
               pw.Text(
                 label,
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 7.5,
                   fontWeight: pw.FontWeight.bold,
                   color: _slate500,
@@ -510,7 +511,7 @@ class DossierPdfServiceImp implements DossierPdfService {
           pw.SizedBox(height: 6),
           pw.Text(
             value,
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 15,
               fontWeight: pw.FontWeight.bold,
               color: _slate900,
@@ -555,7 +556,7 @@ class DossierPdfServiceImp implements DossierPdfService {
         children: [
           pw.Text(
             'INVESTMENT BY SERVICE CATEGORY',
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 8.5,
               fontWeight: pw.FontWeight.bold,
               color: _slate700,
@@ -582,7 +583,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                     children: [
                       pw.Text(
                         '${entry.key.enName} ($count)',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 8.5,
                           fontWeight: pw.FontWeight.bold,
                           color: _slate900,
@@ -590,7 +591,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                       ),
                       pw.Text(
                         '${formatPdfCurrency(entry.value, currency)}  ($pct%)',
-                        style: pw.TextStyle(
+                        style: const pw.TextStyle(
                           fontSize: 8.5,
                           fontWeight: pw.FontWeight.bold,
                           color: _slate700,
@@ -641,7 +642,7 @@ class DossierPdfServiceImp implements DossierPdfService {
       children: [
         pw.Text(
           title,
-          style: pw.TextStyle(
+          style: const pw.TextStyle(
             fontSize: 10,
             fontWeight: pw.FontWeight.bold,
             color: _slate900,
@@ -650,7 +651,7 @@ class DossierPdfServiceImp implements DossierPdfService {
         ),
         pw.Text(
           trailing,
-          style: pw.TextStyle(
+          style: const pw.TextStyle(
             fontSize: 8,
             fontWeight: pw.FontWeight.bold,
             color: _primaryBlue,
@@ -695,7 +696,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                       children: [
                         pw.Text(
                           record.formattedDate,
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                             fontSize: 8,
                             fontWeight: pw.FontWeight.bold,
                             color: _slate500,
@@ -715,7 +716,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                           ),
                           child: pw.Text(
                             record.category.enName.toUpperCase(),
-                            style: pw.TextStyle(
+                            style: const pw.TextStyle(
                               fontSize: 7,
                               fontWeight: pw.FontWeight.bold,
                               color: _slate700,
@@ -748,7 +749,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                     pw.SizedBox(height: 5),
                     pw.Text(
                       record.title,
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 11.5,
                         fontWeight: pw.FontWeight.bold,
                         color: _slate900,
@@ -767,7 +768,7 @@ class DossierPdfServiceImp implements DossierPdfService {
                         record.totalCostIn(options.displayCurrency),
                         options.displayCurrency,
                       ),
-                      style: pw.TextStyle(
+                      style: const pw.TextStyle(
                         fontSize: 12,
                         fontWeight: pw.FontWeight.bold,
                         color: _slate900,
@@ -797,7 +798,7 @@ class DossierPdfServiceImp implements DossierPdfService {
               ),
               pw.Text(
                 'Odometer: ${record.formattedMileageIn(options.distanceUnit)}',
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                   fontSize: 8.5,
                   fontWeight: pw.FontWeight.bold,
                   color: _slate700,
@@ -811,45 +812,60 @@ class DossierPdfServiceImp implements DossierPdfService {
             ],
           ),
           if (options.includePartBoxPhotos &&
-              record.proofBadges.isNotEmpty) ...[
-            pw.SizedBox(height: 7),
-            pw.Wrap(
-              spacing: 5,
-              runSpacing: 4,
-              children: [
-                pw.Text(
-                  'Part Box & Proof Evidence:',
-                  style: pw.TextStyle(
-                    fontSize: 7.5,
-                    fontWeight: pw.FontWeight.bold,
-                    color: _slate500,
-                  ),
-                ),
-                ...record.proofBadges.map(
-                  (badge) => pw.Container(
-                    padding: const pw.EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: pw.BoxDecoration(
-                      color: _slate100,
-                      borderRadius: const pw.BorderRadius.all(
-                        pw.Radius.circular(10),
-                      ),
-                      border: pw.Border.all(color: _slate200, width: 0.6),
-                    ),
-                    child: pw.Text(
-                      badge,
-                      style: pw.TextStyle(
-                        fontSize: 7,
-                        fontWeight: pw.FontWeight.bold,
-                        color: _primaryBlue,
-                      ),
+              record.proofImagePaths.isNotEmpty) ...[
+            () {
+              final images = <pw.MemoryImage>[];
+              for (final path in record.proofImagePaths.take(4)) {
+                try {
+                  final file = File(path);
+                  if (file.existsSync()) {
+                    images.add(pw.MemoryImage(file.readAsBytesSync()));
+                  }
+                } catch (_) {}
+              }
+              if (images.isEmpty) return pw.SizedBox.shrink();
+              return pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.SizedBox(height: 7),
+                  pw.Text(
+                    'Attached Proof Photos:',
+                    style: const pw.TextStyle(
+                      fontSize: 7.5,
+                      fontWeight: pw.FontWeight.bold,
+                      color: _slate500,
                     ),
                   ),
-                ),
-              ],
-            ),
+                  pw.SizedBox(height: 4),
+                  pw.Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: images
+                        .map(
+                          (img) => pw.Container(
+                            width: 64,
+                            height: 64,
+                            decoration: pw.BoxDecoration(
+                              borderRadius: const pw.BorderRadius.all(
+                                pw.Radius.circular(4),
+                              ),
+                              border: pw.Border.all(
+                                color: _slate200,
+                                width: 0.6,
+                              ),
+                            ),
+                            child: pw.ClipRRect(
+                              horizontalRadius: 4,
+                              verticalRadius: 4,
+                              child: pw.Image(img, fit: pw.BoxFit.cover),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
+              );
+            }(),
           ],
           if (record.verificationNotes.isNotEmpty) ...[
             pw.SizedBox(height: 6),
@@ -887,7 +903,7 @@ class DossierPdfServiceImp implements DossierPdfService {
         children: [
           pw.Text(
             'No Service Records Selected for Dossier',
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 11,
               fontWeight: pw.FontWeight.bold,
               color: _slate700,
@@ -929,7 +945,7 @@ class DossierPdfServiceImp implements DossierPdfService {
         children: [
           pw.Text(
             'DIGITAL CERTIFICATION & EXPORT CONFIGURATION',
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 8,
               fontWeight: pw.FontWeight.bold,
               color: _slate700,
@@ -944,7 +960,7 @@ class DossierPdfServiceImp implements DossierPdfService {
           pw.SizedBox(height: 3),
           pw.Text(
             flags,
-            style: pw.TextStyle(
+            style: const pw.TextStyle(
               fontSize: 7.5,
               fontWeight: pw.FontWeight.bold,
               color: _primaryBlue,

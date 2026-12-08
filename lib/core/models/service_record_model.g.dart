@@ -32,8 +32,8 @@ _ServiceRecordModel _$ServiceRecordModelFromJson(Map<String, dynamic> json) =>
             json['proofClassification'],
           ) ??
           ProofClassification.informalMaster,
-      proofBadges:
-          (json['proofBadges'] as List<dynamic>?)
+      proofImagePaths:
+          (json['proofImagePaths'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           const <String>[],
@@ -60,7 +60,7 @@ Map<String, dynamic> _$ServiceRecordModelToJson(_ServiceRecordModel instance) =>
       'category': _$ServiceCategoryEnumMap[instance.category]!,
       'proofClassification':
           _$ProofClassificationEnumMap[instance.proofClassification]!,
-      'proofBadges': instance.proofBadges,
+      'proofImagePaths': instance.proofImagePaths,
       'isVerified': instance.isVerified,
       'includeInDossier': instance.includeInDossier,
       'verificationNotes': instance.verificationNotes,
