@@ -286,5 +286,10 @@
   "noPurchasesToRestoreToast": "Активные подписки для восстановления не найдены",
   "restorePurchasesFailedToast": "Не удалось восстановить покупки. Попробуйте еще раз.",
   "noVehicleForLogTitle": "Нет зарегистрированного авто",
-  "noVehicleForLogMessage": "Сначала добавьте автомобиль в гараж, чтобы создать запись об обслуживании."
+  "noVehicleForLogMessage": "Сначала добавьте автомобиль в гараж, чтобы создать запись об обслуживании.",
+  "privacyPolicyTitle": "Политика конфиденциальности",
+  "privacyPolicySubtitle": "Как обрабатываются ваши данные и разрешения",
+  "termsOfUseTitle": "Условия использования",
+  "termsOfUseSubtitle": "Условия подписки и лицензия приложения",
+  "couldNotOpenLinkToast": "Не удалось открыть ссылку"
 }

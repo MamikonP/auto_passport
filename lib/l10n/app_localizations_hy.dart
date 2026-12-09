@@ -986,4 +986,20 @@ class AppLocalizationsHy extends AppLocalizations {
   @override
   String get noVehicleForLogMessage =>
       'Խնդրում ենք նախ ավելացնել մեքենա ձեր ավտոտնակում՝ սպասարկման գրառում ավելացնելու համար։';
+
+  @override
+  String get privacyPolicyTitle => 'Գաղտնիության քաղաքականություն';
+
+  @override
+  String get privacyPolicySubtitle =>
+      'Ինչպես են մշակվում ձեր տվյալները և թույլտվությունները';
+
+  @override
+  String get termsOfUseTitle => 'Օգտագործման պայմաններ';
+
+  @override
+  String get termsOfUseSubtitle => 'Բաժանորդագրության պայմաններ և լիցենզիա';
+
+  @override
+  String get couldNotOpenLinkToast => 'Չհաջողվեց բացել հղումը';
 }

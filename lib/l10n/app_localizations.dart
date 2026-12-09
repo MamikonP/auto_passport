@@ -1821,6 +1821,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please register a vehicle in your garage before logging a service record.'**
   String get noVehicleForLogMessage;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How your local data and permissions are handled'**
+  String get privacyPolicySubtitle;
+
+  /// No description provided for @termsOfUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get termsOfUseTitle;
+
+  /// No description provided for @termsOfUseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription terms, renewals, and app license'**
+  String get termsOfUseSubtitle;
+
+  /// No description provided for @couldNotOpenLinkToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open link'**
+  String get couldNotOpenLinkToast;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../core/constants/legal_urls.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/models/vehicle_model.dart';
 import '../../../core/services/billing_service/billing_service.dart';
@@ -340,6 +341,22 @@ class SettingsView extends StatelessWidget {
                   },
                 ),
               ],
+              const SizedBox(height: 12),
+              SettingsActionTile(
+                icon: Icons.privacy_tip_outlined,
+                iconColor: AppColors.primaryLight,
+                title: l10n.privacyPolicyTitle,
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () => LegalUrls.open(context, LegalUrls.privacyPolicy),
+              ),
+              const SizedBox(height: 12),
+              SettingsActionTile(
+                icon: Icons.description_outlined,
+                iconColor: AppColors.textSecondary,
+                title: l10n.termsOfUseTitle,
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () => LegalUrls.open(context, LegalUrls.termsOfUse),
+              ),
               const SizedBox(height: 12),
               SettingsActionTile(
                 icon: Icons.delete_outline_rounded,

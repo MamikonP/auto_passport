@@ -981,4 +981,20 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get noVehicleForLogMessage =>
       'Сначала добавьте автомобиль в гараж, чтобы создать запись об обслуживании.';
+
+  @override
+  String get privacyPolicyTitle => 'Политика конфиденциальности';
+
+  @override
+  String get privacyPolicySubtitle =>
+      'Как обрабатываются ваши данные и разрешения';
+
+  @override
+  String get termsOfUseTitle => 'Условия использования';
+
+  @override
+  String get termsOfUseSubtitle => 'Условия подписки и лицензия приложения';
+
+  @override
+  String get couldNotOpenLinkToast => 'Не удалось открыть ссылку';
 }

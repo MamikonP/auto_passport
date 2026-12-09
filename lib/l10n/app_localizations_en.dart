@@ -978,4 +978,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noVehicleForLogMessage =>
       'Please register a vehicle in your garage before logging a service record.';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get privacyPolicySubtitle =>
+      'How your local data and permissions are handled';
+
+  @override
+  String get termsOfUseTitle => 'Terms of Use';
+
+  @override
+  String get termsOfUseSubtitle =>
+      'Subscription terms, renewals, and app license';
+
+  @override
+  String get couldNotOpenLinkToast => 'Could not open link';
 }

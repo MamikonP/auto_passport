@@ -514,5 +514,10 @@
   "noPurchasesToRestoreToast": "No active subscriptions found to restore",
   "restorePurchasesFailedToast": "Could not restore purchases. Please try again.",
   "noVehicleForLogTitle": "No Vehicle Registered",
-  "noVehicleForLogMessage": "Please register a vehicle in your garage before logging a service record."
+  "noVehicleForLogMessage": "Please register a vehicle in your garage before logging a service record.",
+  "privacyPolicyTitle": "Privacy Policy",
+  "privacyPolicySubtitle": "How your local data and permissions are handled",
+  "termsOfUseTitle": "Terms of Use",
+  "termsOfUseSubtitle": "Subscription terms, renewals, and app license",
+  "couldNotOpenLinkToast": "Could not open link"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../constants/legal_urls.dart';
 import '../controllers/billing_controller.dart';
 import '../di/locator.dart';
 import '../models/vehicle_passport_model.dart';
@@ -406,6 +407,48 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                         color: AppColors.textSecondary,
                       ),
                     ),
+                  ),
+                ),
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      GestureDetector(
+                        onTap: () =>
+                            LegalUrls.open(context, LegalUrls.privacyPolicy),
+                        child: Text(
+                          l10n.privacyPolicyTitle,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.textMuted,
+                          ),
+                        ),
+                      ),
+                      const Text(
+                        '•',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () =>
+                            LegalUrls.open(context, LegalUrls.termsOfUse),
+                        child: Text(
+                          l10n.termsOfUseTitle,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
