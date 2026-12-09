@@ -16,6 +16,7 @@ import '../../features/settings/controllers/settings_controller.dart';
 import '../../features/settings/views/settings_view.dart';
 import '../../features/shell/controllers/shell_controller.dart';
 import '../../features/shell/views/main_shell_view.dart';
+import '../../features/splash/views/splash_view.dart';
 import '../../features/timeline/controllers/timeline_controller.dart';
 import '../../features/timeline/views/timeline_feed_view.dart';
 
@@ -43,7 +44,17 @@ class AppRouter extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => [
-    AutoRoute(page: MainShellRoute.page, initial: true),
+    CustomRoute<void>(
+      page: SplashRoute.page,
+      initial: true,
+      transitionsBuilder: TransitionsBuilders.fadeIn,
+      duration: const Duration(milliseconds: 250),
+    ),
+    CustomRoute<void>(
+      page: MainShellRoute.page,
+      transitionsBuilder: TransitionsBuilders.fadeIn,
+      duration: const Duration(milliseconds: 350),
+    ),
     AutoRoute(page: GarageManagerRoute.page),
     AutoRoute(page: AddNewVehicleRoute.page),
     AutoRoute(page: TimelineFeedRoute.page),
