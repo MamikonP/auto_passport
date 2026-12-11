@@ -519,5 +519,8 @@
   "privacyPolicySubtitle": "How your local data and permissions are handled",
   "termsOfUseTitle": "Terms of Use",
   "termsOfUseSubtitle": "Subscription terms, renewals, and app license",
-  "couldNotOpenLinkToast": "Could not open link"
+  "couldNotOpenLinkToast": "Could not open link",
+  "storeUnavailableLabel": "Unavailable",
+  "subscriptionsUnavailableMessage": "Subscriptions are currently unavailable. Check your store connection and try again.",
+  "unlockAndDownloadPdfNoPrice": "Unlock & Download PDF"
 }

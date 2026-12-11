@@ -53,28 +53,30 @@ mixin _$BillingController on _BillingControllerBase, Store {
         () => super.unlockedVehicleIds,
         name: '_BillingControllerBase.unlockedVehicleIds',
       )).value;
-  Computed<String>? _$vehiclePassPriceComputed;
+  Computed<String?>? _$vehiclePassPriceComputed;
 
   @override
-  String get vehiclePassPrice =>
-      (_$vehiclePassPriceComputed ??= Computed<String>(
+  String? get vehiclePassPrice =>
+      (_$vehiclePassPriceComputed ??= Computed<String?>(
         () => super.vehiclePassPrice,
         name: '_BillingControllerBase.vehiclePassPrice',
       )).value;
-  Computed<String>? _$proMonthlyPriceComputed;
+  Computed<String?>? _$proMonthlyPriceComputed;
 
   @override
-  String get proMonthlyPrice => (_$proMonthlyPriceComputed ??= Computed<String>(
-    () => super.proMonthlyPrice,
-    name: '_BillingControllerBase.proMonthlyPrice',
-  )).value;
-  Computed<String>? _$proYearlyPriceComputed;
+  String? get proMonthlyPrice =>
+      (_$proMonthlyPriceComputed ??= Computed<String?>(
+        () => super.proMonthlyPrice,
+        name: '_BillingControllerBase.proMonthlyPrice',
+      )).value;
+  Computed<String?>? _$proYearlyPriceComputed;
 
   @override
-  String get proYearlyPrice => (_$proYearlyPriceComputed ??= Computed<String>(
-    () => super.proYearlyPrice,
-    name: '_BillingControllerBase.proYearlyPrice',
-  )).value;
+  String? get proYearlyPrice =>
+      (_$proYearlyPriceComputed ??= Computed<String?>(
+        () => super.proYearlyPrice,
+        name: '_BillingControllerBase.proYearlyPrice',
+      )).value;
   Computed<String?>? _$errorMessageComputed;
 
   @override

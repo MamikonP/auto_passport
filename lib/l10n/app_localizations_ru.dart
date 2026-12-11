@@ -997,4 +997,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get couldNotOpenLinkToast => 'Не удалось открыть ссылку';
+
+  @override
+  String get storeUnavailableLabel => 'Недоступно';
+
+  @override
+  String get subscriptionsUnavailableMessage =>
+      'Подписки сейчас недоступны. Проверьте подключение к магазину и попробуйте снова.';
+
+  @override
+  String get unlockAndDownloadPdfNoPrice => 'Открыть и скачать PDF';
 }

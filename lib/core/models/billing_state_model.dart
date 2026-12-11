@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../services/billing_service/billing_service.dart';
@@ -44,12 +45,23 @@ abstract class BillingStateModel with _$BillingStateModel {
   bool canAddVehicle(int currentVehicleCount) =>
       isProSubscribed || currentVehicleCount < freeVehicleLimit;
 
-  String get vehiclePassPrice =>
-      products[BillingProductIds.vehicleLifetimePass]?.price ?? '\$4.99';
+  String? get vehiclePassPrice =>
+      products[BillingProductIds.vehicleLifetimePass]?.price ??
+      (kDebugMode ? '\$0.00' : null);
 
-  String get proMonthlyPrice =>
-      products[BillingProductIds.proMonthlySubscription]?.price ?? '\$6.99/mo';
+  String? get proMonthlyPrice =>
+      products[BillingProductIds.proMonthlySubscription]?.price ??
+      (kDebugMode ? '\$0.00' : null);
 
-  String get proYearlyPrice =>
-      products[BillingProductIds.proYearlySubscription]?.price ?? '\$49.99/yr';
+  String? get proYearlyPrice =>
+      products[BillingProductIds.proYearlySubscription]?.price ??
+      (kDebugMode ? '\$0.00' : null);
+
+  bool get isVehiclePassAvailable => vehiclePassPrice != null;
+
+  bool get isMonthlyAvailable => proMonthlyPrice != null;
+
+  bool get isYearlyAvailable => proYearlyPrice != null;
+
+  bool get isSubscriptionAvailable => isMonthlyAvailable || isYearlyAvailable;
 }

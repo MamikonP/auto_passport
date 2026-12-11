@@ -291,5 +291,8 @@
   "privacyPolicySubtitle": "Как обрабатываются ваши данные и разрешения",
   "termsOfUseTitle": "Условия использования",
   "termsOfUseSubtitle": "Условия подписки и лицензия приложения",
-  "couldNotOpenLinkToast": "Не удалось открыть ссылку"
+  "couldNotOpenLinkToast": "Не удалось открыть ссылку",
+  "storeUnavailableLabel": "Недоступно",
+  "subscriptionsUnavailableMessage": "Подписки сейчас недоступны. Проверьте подключение к магазину и попробуйте снова.",
+  "unlockAndDownloadPdfNoPrice": "Открыть и скачать PDF"
 }

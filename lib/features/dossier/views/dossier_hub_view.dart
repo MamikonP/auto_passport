@@ -161,13 +161,22 @@ class DossierHubView extends StatelessWidget {
                                   ),
                                 ),
                               )
-                            else
+                            else if (activeController.vehiclePassPrice != null)
                               Text(
-                                activeController.vehiclePassPrice,
+                                activeController.vehiclePassPrice!,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
                                   color: Colors.white,
+                                ),
+                              )
+                            else
+                              Text(
+                                l10n.storeUnavailableLabel,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textMuted,
                                 ),
                               ),
                           ],
@@ -220,9 +229,11 @@ class DossierHubView extends StatelessWidget {
                             ? l10n.addServiceLogToExportPdf
                             : (isUnlocked
                                   ? l10n.downloadCertifiedPdfDossier
-                                  : l10n.unlockAndDownloadPdfButton(
-                                      activeController.vehiclePassPrice,
-                                    )),
+                                  : (activeController.vehiclePassPrice != null
+                                        ? l10n.unlockAndDownloadPdfButton(
+                                            activeController.vehiclePassPrice!,
+                                          )
+                                        : l10n.unlockAndDownloadPdfNoPrice)),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,

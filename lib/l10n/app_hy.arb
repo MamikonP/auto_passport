@@ -291,5 +291,8 @@
   "privacyPolicySubtitle": "Ինչպես են մշակվում ձեր տվյալները և թույլտվությունները",
   "termsOfUseTitle": "Օգտագործման պայմաններ",
   "termsOfUseSubtitle": "Բաժանորդագրության պայմաններ և լիցենզիա",
-  "couldNotOpenLinkToast": "Չհաջողվեց բացել հղումը"
+  "couldNotOpenLinkToast": "Չհաջողվեց բացել հղումը",
+  "storeUnavailableLabel": "Անհասանելի է",
+  "subscriptionsUnavailableMessage": "Բաժանորդագրությունները ներկայումս անհասանելի են։ Ստուգեք խանութի կապը և կրկին փորձեք։",
+  "unlockAndDownloadPdfNoPrice": "Բացել և ներբեռնել PDF"
 }

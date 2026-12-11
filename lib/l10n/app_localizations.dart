@@ -1851,6 +1851,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open link'**
   String get couldNotOpenLinkToast;
+
+  /// No description provided for @storeUnavailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get storeUnavailableLabel;
+
+  /// No description provided for @subscriptionsUnavailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions are currently unavailable. Check your store connection and try again.'**
+  String get subscriptionsUnavailableMessage;
+
+  /// No description provided for @unlockAndDownloadPdfNoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock & Download PDF'**
+  String get unlockAndDownloadPdfNoPrice;
 }
 
 class _AppLocalizationsDelegate

@@ -63,6 +63,16 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
       builder: (_) {
         final isBusy =
             billingController.isPurchasing || billingController.isLoading;
+        final passPrice = billingController.vehiclePassPrice;
+        final monthlyPrice = billingController.proMonthlyPrice;
+        final yearlyPrice = billingController.proYearlyPrice;
+        final isSubAvailable = billingController.isSubscriptionAvailable;
+        final effectiveYearlySelected = _yearlySelected
+            ? yearlyPrice != null
+            : monthlyPrice == null && yearlyPrice != null;
+        final selectedSubPrice = effectiveYearlySelected
+            ? yearlyPrice
+            : monthlyPrice;
 
         return SafeArea(
           child: SingleChildScrollView(
@@ -154,11 +164,13 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                               ),
                             ),
                             Text(
-                              billingController.vehiclePassPrice,
-                              style: const TextStyle(
-                                fontSize: 16,
+                              passPrice ?? l10n.storeUnavailableLabel,
+                              style: TextStyle(
+                                fontSize: passPrice != null ? 16 : 12,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primaryLight,
+                                color: passPrice != null
+                                    ? AppColors.primaryLight
+                                    : AppColors.textMuted,
                               ),
                             ),
                           ],
@@ -180,11 +192,14 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
+                              disabledBackgroundColor:
+                                  AppColors.darkSurfaceVariant,
+                              disabledForegroundColor: AppColors.textMuted,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            onPressed: isBusy
+                            onPressed: (isBusy || passPrice == null)
                                 ? null
                                 : () async {
                                     final ok = await billingController
@@ -227,9 +242,9 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                                     ),
                                   )
                                 : Text(
-                                    l10n.unlockThisCarButton(
-                                      billingController.vehiclePassPrice,
-                                    ),
+                                    passPrice != null
+                                        ? l10n.unlockThisCarButton(passPrice)
+                                        : l10n.storeUnavailableLabel,
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
@@ -279,29 +294,72 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _BillingPlanChip(
-                              label: l10n.monthlyBillingLabel,
-                              price: billingController.proMonthlyPrice,
-                              isSelected: !_yearlySelected,
-                              onTap: () =>
-                                  setState(() => _yearlySelected = false),
-                            ),
+                      if (!isSubAvailable) ...[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.darkBackground,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.darkBorder),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _BillingPlanChip(
-                              label: l10n.yearlyBillingLabel,
-                              price: billingController.proYearlyPrice,
-                              isSelected: _yearlySelected,
-                              onTap: () =>
-                                  setState(() => _yearlySelected = true),
-                            ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.cloud_off_rounded,
+                                size: 18,
+                                color: AppColors.textMuted,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  l10n.subscriptionsUnavailableMessage,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    height: 1.35,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ] else ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _BillingPlanChip(
+                                label: l10n.monthlyBillingLabel,
+                                price:
+                                    monthlyPrice ?? l10n.storeUnavailableLabel,
+                                isSelected:
+                                    !effectiveYearlySelected &&
+                                    monthlyPrice != null,
+                                isEnabled: monthlyPrice != null,
+                                onTap: monthlyPrice == null
+                                    ? null
+                                    : () => setState(
+                                        () => _yearlySelected = false,
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _BillingPlanChip(
+                                label: l10n.yearlyBillingLabel,
+                                price:
+                                    yearlyPrice ?? l10n.storeUnavailableLabel,
+                                isSelected: effectiveYearlySelected,
+                                isEnabled: yearlyPrice != null,
+                                onTap: yearlyPrice == null
+                                    ? null
+                                    : () =>
+                                          setState(() => _yearlySelected = true),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
@@ -310,16 +368,19 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFF59E0B),
                             foregroundColor: Colors.black,
+                            disabledBackgroundColor:
+                                AppColors.darkSurfaceVariant,
+                            disabledForegroundColor: AppColors.textMuted,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          onPressed: isBusy
+                          onPressed: (isBusy || selectedSubPrice == null)
                               ? null
                               : () async {
                                   final ok = await billingController
                                       .purchaseProSubscription(
-                                        yearly: _yearlySelected,
+                                        yearly: effectiveYearlySelected,
                                       );
                                   if (!context.mounted) return;
                                   if (ok) {
@@ -351,11 +412,11 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                                   ),
                                 )
                               : Text(
-                                  l10n.subscribeProButton(
-                                    _yearlySelected
-                                        ? billingController.proYearlyPrice
-                                        : billingController.proMonthlyPrice,
-                                  ),
+                                  selectedSubPrice != null
+                                      ? l10n.subscribeProButton(
+                                          selectedSubPrice,
+                                        )
+                                      : l10n.storeUnavailableLabel,
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
@@ -464,56 +525,63 @@ class _BillingPlanChip extends StatelessWidget {
   final String label;
   final String price;
   final bool isSelected;
-  final VoidCallback onTap;
+  final bool isEnabled;
+  final VoidCallback? onTap;
 
   const _BillingPlanChip({
     required this.label,
     required this.price,
     required this.isSelected,
+    this.isEnabled = true,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFF59E0B).withValues(alpha: 0.16)
-              : AppColors.darkBackground,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? const Color(0xFFF59E0B) : AppColors.darkBorder,
-            width: isSelected ? 1.4 : 1,
+      onTap: isEnabled ? onTap : null,
+      child: Opacity(
+        opacity: isEnabled ? 1.0 : 0.45,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFFF59E0B).withValues(alpha: 0.16)
+                : AppColors.darkBackground,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isSelected
+                  ? const Color(0xFFF59E0B)
+                  : AppColors.darkBorder,
+              width: isSelected ? 1.4 : 1,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: isSelected
-                    ? const Color(0xFFF59E0B)
-                    : AppColors.textSecondary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected
+                      ? const Color(0xFFF59E0B)
+                      : AppColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              price,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
+              const SizedBox(height: 2),
+              Text(
+                price,
+                style: TextStyle(
+                  fontSize: isEnabled ? 14 : 12,
+                  fontWeight: FontWeight.w800,
+                  color: isEnabled ? Colors.white : AppColors.textMuted,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -44,13 +44,21 @@ abstract class _BillingControllerBase with Store {
   Set<String> get unlockedVehicleIds => billingState.unlockedVehicleIds;
 
   @computed
-  String get vehiclePassPrice => billingState.vehiclePassPrice;
+  String? get vehiclePassPrice => billingState.vehiclePassPrice;
 
   @computed
-  String get proMonthlyPrice => billingState.proMonthlyPrice;
+  String? get proMonthlyPrice => billingState.proMonthlyPrice;
 
   @computed
-  String get proYearlyPrice => billingState.proYearlyPrice;
+  String? get proYearlyPrice => billingState.proYearlyPrice;
+
+  bool get isVehiclePassAvailable => billingState.isVehiclePassAvailable;
+
+  bool get isMonthlyAvailable => billingState.isMonthlyAvailable;
+
+  bool get isYearlyAvailable => billingState.isYearlyAvailable;
+
+  bool get isSubscriptionAvailable => billingState.isSubscriptionAvailable;
 
   @computed
   String? get errorMessage => billingState.errorMessage;
@@ -91,6 +99,11 @@ abstract class _BillingControllerBase with Store {
 
   Future<void> syncSubscriptionStatus() async {
     await _billingService.syncSubscriptionStatus();
+    _onStateUpdate(_billingService.currentState);
+  }
+
+  Future<void> refreshProducts() async {
+    await _billingService.refreshProducts();
     _onStateUpdate(_billingService.currentState);
   }
 

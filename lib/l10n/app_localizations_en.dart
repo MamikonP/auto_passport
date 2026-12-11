@@ -995,4 +995,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotOpenLinkToast => 'Could not open link';
+
+  @override
+  String get storeUnavailableLabel => 'Unavailable';
+
+  @override
+  String get subscriptionsUnavailableMessage =>
+      'Subscriptions are currently unavailable. Check your store connection and try again.';
+
+  @override
+  String get unlockAndDownloadPdfNoPrice => 'Unlock & Download PDF';
 }

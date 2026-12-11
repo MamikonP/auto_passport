@@ -1002,4 +1002,14 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get couldNotOpenLinkToast => 'Չհաջողվեց բացել հղումը';
+
+  @override
+  String get storeUnavailableLabel => 'Անհասանելի է';
+
+  @override
+  String get subscriptionsUnavailableMessage =>
+      'Բաժանորդագրությունները ներկայումս անհասանելի են։ Ստուգեք խանութի կապը և կրկին փորձեք։';
+
+  @override
+  String get unlockAndDownloadPdfNoPrice => 'Բացել և ներբեռնել PDF';
 }

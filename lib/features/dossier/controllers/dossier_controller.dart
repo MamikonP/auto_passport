@@ -40,7 +40,7 @@ abstract class _DossierControllerBase with Store {
     return _billingController.isDossierUnlockedForVehicle(v.id);
   }
 
-  String get vehiclePassPrice => _billingController.vehiclePassPrice;
+  String? get vehiclePassPrice => _billingController.vehiclePassPrice;
 
   bool get isBusy => isGeneratingPdf || _billingController.isPurchasing;
 
