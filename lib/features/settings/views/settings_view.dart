@@ -539,267 +539,275 @@ class SettingsView extends StatelessWidget {
     SettingsController activeController,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final codeController = TextEditingController();
-    bool replaceExisting = false;
-    String? errorText;
-
-    await showModalBottomSheet<void>(
+    final importedCount = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.darkSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (sheetContext, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                14,
-                20,
-                MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-              ),
-              child: SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: AppColors.darkBorder,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.sync_lock_rounded,
-                          color: AppColors.verified,
-                          size: 22,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            l10n.importBackupSheetTitle,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.importBackupSheetSubtitle,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: codeController,
-                      maxLines: 3,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: l10n.syncCodeFieldHint,
-                        hintStyle: const TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 12,
-                        ),
-                        errorText: errorText,
-                        filled: true,
-                        fillColor: AppColors.darkBackground,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.darkBorder,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.darkBorder,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.primaryLight,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: () async {
-                          final data = await Clipboard.getData(
-                            Clipboard.kTextPlain,
-                          );
-                          if (data?.text != null && data!.text!.isNotEmpty) {
-                            setSheetState(() {
-                              codeController.text = data.text!.trim();
-                              errorText = null;
-                            });
-                          }
-                        },
-                        icon: const Icon(
-                          Icons.content_paste_rounded,
-                          size: 16,
-                          color: AppColors.primaryLight,
-                        ),
-                        label: Text(
-                          l10n.pasteFromClipboardButton,
-                          style: const TextStyle(
-                            color: AppColors.primaryLight,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () =>
-                                setSheetState(() => replaceExisting = false),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: !replaceExisting
-                                    ? AppColors.primary
-                                    : AppColors.darkSurfaceVariant,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: !replaceExisting
-                                      ? AppColors.primaryLight
-                                      : AppColors.darkBorder,
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  l10n.mergeWithGarageOption,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: !replaceExisting
-                                        ? Colors.white
-                                        : AppColors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () =>
-                                setSheetState(() => replaceExisting = true),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: replaceExisting
-                                    ? Colors.redAccent.withValues(alpha: 0.85)
-                                    : AppColors.darkSurfaceVariant,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: replaceExisting
-                                      ? Colors.redAccent
-                                      : AppColors.darkBorder,
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  l10n.replaceGarageOption,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: replaceExisting
-                                        ? Colors.white
-                                        : AppColors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.verified,
-                          foregroundColor: Colors.black,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        icon: const Icon(Icons.download_done_rounded, size: 18),
-                        label: Text(
-                          l10n.importVehiclesButton,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        onPressed: () async {
-                          try {
-                            final importedCount = await activeController
-                                .importEncryptedVehicles(
-                                  codeController.text,
-                                  replaceExisting: replaceExisting,
-                                );
-                            if (sheetContext.mounted) {
-                              Navigator.of(sheetContext).pop();
-                            }
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    l10n.vehiclesImportedToast(importedCount),
-                                  ),
-                                  backgroundColor: AppColors.verified,
-                                ),
-                              );
-                            }
-                          } on VehicleSyncException {
-                            setSheetState(() {
-                              errorText = l10n.invalidSyncCodeError;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      builder: (_) => _ImportSyncSheet(activeController: activeController),
     );
 
-    codeController.dispose();
+    if (importedCount != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.vehiclesImportedToast(importedCount)),
+          backgroundColor: AppColors.verified,
+        ),
+      );
+    }
+  }
+}
+
+class _ImportSyncSheet extends StatefulWidget {
+  final SettingsController activeController;
+
+  const _ImportSyncSheet({required this.activeController});
+
+  @override
+  State<_ImportSyncSheet> createState() => _ImportSyncSheetState();
+}
+
+class _ImportSyncSheetState extends State<_ImportSyncSheet> {
+  final TextEditingController _codeController = TextEditingController();
+  bool _replaceExisting = false;
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        14,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: AppColors.darkBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                const Icon(
+                  Icons.sync_lock_rounded,
+                  color: AppColors.verified,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.importBackupSheetTitle,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.importBackupSheetSubtitle,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _codeController,
+              maxLines: 3,
+              style: const TextStyle(
+                color: Colors.white,
+                fontFamily: 'monospace',
+                fontSize: 12,
+              ),
+              decoration: InputDecoration(
+                hintText: l10n.syncCodeFieldHint,
+                hintStyle: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                ),
+                errorText: _errorText,
+                filled: true,
+                fillColor: AppColors.darkBackground,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.darkBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.darkBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.primaryLight),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final data = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (!mounted) return;
+                  if (data?.text != null && data!.text!.isNotEmpty) {
+                    setState(() {
+                      _codeController.text = data.text!.trim();
+                      _errorText = null;
+                    });
+                  }
+                },
+                icon: const Icon(
+                  Icons.content_paste_rounded,
+                  size: 16,
+                  color: AppColors.primaryLight,
+                ),
+                label: Text(
+                  l10n.pasteFromClipboardButton,
+                  style: const TextStyle(
+                    color: AppColors.primaryLight,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _replaceExisting = false),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: !_replaceExisting
+                            ? AppColors.primary
+                            : AppColors.darkSurfaceVariant,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: !_replaceExisting
+                              ? AppColors.primaryLight
+                              : AppColors.darkBorder,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          l10n.mergeWithGarageOption,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: !_replaceExisting
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _replaceExisting = true),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: _replaceExisting
+                            ? Colors.redAccent.withValues(alpha: 0.85)
+                            : AppColors.darkSurfaceVariant,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: _replaceExisting
+                              ? Colors.redAccent
+                              : AppColors.darkBorder,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          l10n.replaceGarageOption,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: _replaceExisting
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.verified,
+                  foregroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.download_done_rounded, size: 18),
+                label: Text(
+                  l10n.importVehiclesButton,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                onPressed: () async {
+                  try {
+                    final importedCount = await widget.activeController
+                        .importEncryptedVehicles(
+                          _codeController.text,
+                          replaceExisting: _replaceExisting,
+                        );
+                    if (context.mounted) {
+                      Navigator.of(context).pop(importedCount);
+                    }
+                  } on VehicleSyncException {
+                    if (mounted) {
+                      setState(() {
+                        _errorText = l10n.invalidSyncCodeError;
+                      });
+                    }
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -130,7 +130,7 @@ class AppLocalizationsHy extends AppLocalizations {
   String get navTimeline => 'Պատմություն';
 
   @override
-  String get navScan => 'Սկան';
+  String get navScan => 'Ավելացնել';
 
   @override
   String get navDossier => 'Դոսյե';

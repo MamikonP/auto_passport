@@ -130,7 +130,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navTimeline => 'Timeline';
 
   @override
-  String get navScan => 'Scan';
+  String get navScan => 'Add Log';
 
   @override
   String get navDossier => 'Dossier';

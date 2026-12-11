@@ -130,7 +130,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navTimeline => 'История';
 
   @override
-  String get navScan => 'Скан';
+  String get navScan => 'Добавить';
 
   @override
   String get navDossier => 'Досье';

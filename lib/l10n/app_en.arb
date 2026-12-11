@@ -40,7 +40,7 @@
   "engineCapacity": "Engine Capacity",
   "color": "Color",
   "navTimeline": "Timeline",
-  "navScan": "Scan",
+  "navScan": "Add Log",
   "navDossier": "Dossier",
   "navSettings": "Settings",
   "garageCarsCount": "Garage ({count} cars)",

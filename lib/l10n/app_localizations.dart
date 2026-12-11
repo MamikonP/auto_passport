@@ -343,7 +343,7 @@ abstract class AppLocalizations {
   /// No description provided for @navScan.
   ///
   /// In en, this message translates to:
-  /// **'Scan'**
+  /// **'Add Log'**
   String get navScan;
 
   /// No description provided for @navDossier.

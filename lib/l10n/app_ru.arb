@@ -40,7 +40,7 @@
   "engineCapacity": "Объем двигателя",
   "color": "Цвет",
   "navTimeline": "История",
-  "navScan": "Скан",
+  "navScan": "Добавить",
   "navDossier": "Досье",
   "navSettings": "Настройки",
   "garageCarsCount": "Гараж ({count} авто)",

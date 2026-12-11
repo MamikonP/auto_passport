@@ -35,9 +35,9 @@ class ShellNavItem {
     ShellNavItem(
       index: 1,
       tab: ShellTab.scan,
-      icon: Icons.document_scanner_outlined,
-      activeIcon: Icons.document_scanner_rounded,
-      label: 'Scan',
+      icon: Icons.add_circle_outline_rounded,
+      activeIcon: Icons.add_circle_rounded,
+      label: 'Add Log',
       isScanButton: true,
     ),
     ShellNavItem(
