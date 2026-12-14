@@ -76,27 +76,27 @@ class VoiceLogParser {
 
   static ServiceCategory _detectCategory(String lower) {
     if (RegExp(
-      r'(oil|filter|lube|liqui|mobil|castrol|shell|масл|фильтр|յուղ|ֆիլտր)',
+      r'(oil|filter|lube|liqui|mobil|castrol|shell|масл|фильтр|յուղ|ֆիլտր|զտիչ)',
     ).hasMatch(lower)) {
       return ServiceCategory.oilFilter;
     }
     if (RegExp(
-      r'(brake|pad|rotor|disc|caliper|brembo|тормоз|колодк|диск|արգելակ|կալոդկա)',
+      r'(brake|pad|rotor|disc|caliper|brembo|тормоз|колодк|диск|суппорт|արգելակ|կալոդկ|սկավառակ)',
     ).hasMatch(lower)) {
       return ServiceCategory.brakes;
     }
     if (RegExp(
-      r'(suspension|shock|strut|arm|joint|bushing|tie rod|wheel bearing|хоis|ходов|амортизатор|рычаг|шаров|шрус|խոդովոյ|ամորտիզատոր)',
+      r'(suspension|shock|strut|arm|joint|bushing|tie rod|wheel bearing|ходов|подвеск|амортизатор|рычаг|шаров|шрус|сайлент|подшипник|խոդովոյ|կախոց|ամորտիզատոր|շարավոյ|նակոնեչնիկ|պադշիպնիկ)',
     ).hasMatch(lower)) {
       return ServiceCategory.suspension;
     }
     if (RegExp(
-      r'(transmission|gearbox|clutch|atf|zf|коробк|акпп|кпп|сцеплен|կարոբկա|փոխանցման)',
+      r'(transmission|gearbox|clutch|atf|zf|коробк|акпп|мкпп|кпп|сцеплен|կարոբկ|փոխանցման|սցեպլեն)',
     ).hasMatch(lower)) {
       return ServiceCategory.transmission;
     }
     if (RegExp(
-      r'(engine|timing|belt|chain|gasket|radiator|coolant|pump|turbo|injector|battery|alternator|starter|spark|sensor|двигател|мотор|грм|ремен|цеп|радиатор|антифриз|аккумулятор|генератор|стартер|свеч|датчик|շարժիչ|մատոռ|ակումլյատոր|մարտկոց)',
+      r'(engine|timing|belt|chain|gasket|radiator|coolant|pump|turbo|injector|battery|alternator|starter|spark|sensor|двигател|мотор|грм|ремен|цеп|прокладк|радиатор|антифриз|помп|турбин|форсунк|аккумулятор|генератор|стартер|свеч|датчик|շարժիչ|մատոռ|մոտոր|ռեմեն|շղթա|ռադիատոր|անտիֆրիզ|ակումլյատոր|մարտկոց|գեներատոր|ստարտեր|սվեչա|դատչիկ)',
     ).hasMatch(lower)) {
       return ServiceCategory.engine;
     }
@@ -106,6 +106,9 @@ class VoiceLogParser {
   static Currency _detectCurrency(String lower, Currency fallback) {
     if (RegExp(r'(\$|usd|dollar|доллар|դոլար)').hasMatch(lower)) {
       return Currency.usd;
+    }
+    if (RegExp(r'(€|eur|euro|евро|եվրո)').hasMatch(lower)) {
+      return Currency.eur;
     }
     if (RegExp(r'(₽|rub|ruble|руб|ռուբլի)').hasMatch(lower)) {
       return Currency.rub;
@@ -123,33 +126,39 @@ class VoiceLogParser {
     double? cost;
 
     // Normalize formatted numbers like "185,000" or "45 000" -> "185000", "45000"
+    // Note: avoid \b with Cyrillic/Armenian because Dart RegExp \b is ASCII-only.
     final normalized = lower
         .replaceAllMapped(
-          RegExp(r'(\d)[,\s](\d{3})\b'),
+          RegExp(r'(\d)[,\s](\d{3})(?!\d)'),
           (m) => '${m[1]}${m[2]}',
         )
         .replaceAllMapped(
-          RegExp(r'(\d+)\s*(k|thousand|тыс|тысяч|հազար)\b'),
+          RegExp(r'(\d+)\s*(?:k|thousand|тыс\.?|тысяч[иа]?|հազար)(?=$|[\s,.;:])'),
           (m) => '${(int.tryParse(m[1]!) ?? 0) * 1000}',
         );
 
-    // Explicit odometer match: e.g. "185000 km", "at 185000 kilometers", "185000 км", "185000 կմ"
+    // Explicit odometer match: e.g. "185000 km", "185000 км", "185000 կմ", "пробег 185000"
     final odoMatch = RegExp(
-      r'(\d{4,6})\s*(km|kilometer|kilometers|miles|mi|км|километр|կմ)\b',
+      r'(\d{4,6})\s*(?:km|kilometers?|miles?|mi|км|километр(?:ов|а|ы)?|կմ|կիլոմետր)(?=$|[\s,.;:])',
+    ).firstMatch(normalized);
+    final odoAfterLabel = RegExp(
+      r'(?:^|[\s,.;:])(?:odometer|mileage|пробег|վազքը?|կիլոմետրաժը?)\s+(\d{4,6})(?=$|[\s,.;:])',
     ).firstMatch(normalized);
     if (odoMatch != null) {
       odometer = int.tryParse(odoMatch.group(1)!);
+    } else if (odoAfterLabel != null) {
+      odometer = int.tryParse(odoAfterLabel.group(1)!);
     }
 
-    // Explicit cost match with currency word/symbol
+    // Explicit cost match with currency word/symbol (EN, RU, HY)
     final costBeforeCurrency = RegExp(
-      r'(\d+(?:\.\d+)?)\s*(amd|dram|դրամ|драм|usd|dollars?|\$|доллар|դոլար|rub|rubles?|₽|руб)',
+      r'(\d+(?:\.\d+)?)\s*(?:amd|dram|դրամ|դր\.?|драм(?:ов|а)?|usd|dollars?|\$|доллар(?:ов|а)?|դոլար|eur|euro|€|евро|եվրո|rub|rubles?|₽|руб(?:лей|ля|\.)?|ռուբլի)(?=$|[\s,.;:])',
     ).firstMatch(normalized);
     final costAfterSymbol = RegExp(
-      r'(\$|֏|₽)\s*(\d+(?:\.\d+)?)',
+      r'(\$|֏|₽|€)\s*(\d+(?:\.\d+)?)',
     ).firstMatch(normalized);
     final costAfterFor = RegExp(
-      r'\b(?:for|cost|paid|price|за|արժեքը|վճարեցի)\s+(\d{2,7})\b',
+      r'(?:^|[\s,.;:])(?:for|cost|paid|price|за|стоило|заплатил|цена|արժեքը?|վճարեցի|գինը?)\s+(\d{2,7})(?=$|[\s,.;:])',
     ).firstMatch(normalized);
 
     if (costBeforeCurrency != null) {
@@ -161,16 +170,22 @@ class VoiceLogParser {
     }
 
     // Fallback: inspect remaining standalone numbers
-    final allNumbers = RegExp(r'\b(\d{2,7})\b')
+    final allNumbers = RegExp(r'(?<!\d)(\d{2,7})(?!\d)')
         .allMatches(normalized)
         .map((m) => int.tryParse(m.group(1)!))
         .whereType<int>()
         .toList();
 
     for (final num in allNumbers) {
-      if (odometer == null && num >= 50000 && num <= 600000 && num != cost?.toInt()) {
+      if (odometer == null &&
+          num >= 50000 &&
+          num <= 600000 &&
+          num != cost?.toInt()) {
         odometer = num;
-      } else if (cost == null && num != odometer && num >= 50 && num <= 2000000) {
+      } else if (cost == null &&
+          num != odometer &&
+          num >= 50 &&
+          num <= 2000000) {
         cost = num.toDouble();
       }
     }
@@ -180,11 +195,34 @@ class VoiceLogParser {
 
   static String? _detectMechanic(String text) {
     final patterns = [
+      // Prefix keywords (EN, RU, HY): "with Master Karen", "у мастера Карена", "վարպետ Կարենի մոտ", "в сервисе Liqui Moly"
       RegExp(
-        r'\b(?:with|by|at|master|varpet|mechanic|workshop|у мастера|у|վարպետ)\s+([A-Za-zА-Яа-яԱ-Ֆա-ֆ0-9][A-Za-zА-Яа-яԱ-Ֆա-ֆ0-9\s]{1,24}?)(?=\s+(?:for|at|\d|km|dram|amd|\$)|$)',
+        r'(?:^|[\s,.;:])(?:with|by|at|master|varpet|mechanic|workshop|у мастера|мастер|в сервисе|у|վարպետ|սերվիսում|սերվիս)\s+([A-Za-zА-Яа-яЁёԱ-Ֆա-ֆ0-9][A-Za-zА-Яа-яЁёԱ-Ֆա-ֆ0-9\s]{1,24}?)(?=\s+(?:for|at|on|за|մոտ|համար|\d|km|км|կմ|dram|amd|դրամ|драм|rub|руб|\$|€|₽)|[,.;:]|$)',
         caseSensitive: false,
       ),
+      // Armenian postposition: "Կարենի մոտ" / "Գագոյի մոտ"
+      RegExp(
+        r'(?:^|[\s,.;:])([Ա-Ֆա-ֆ][Ա-Ֆա-ֆ\s]{1,20}?)\s+մոտ(?=$|[\s,.;:])',
+      ),
     ];
+
+    const ignoredWords = {
+      'km',
+      'км',
+      'կմ',
+      'dram',
+      'amd',
+      'դրամ',
+      'драм',
+      'usd',
+      'eur',
+      'rub',
+      'руб',
+      'cost',
+      'price',
+      'for',
+      'за',
+    };
 
     for (final pattern in patterns) {
       final match = pattern.firstMatch(text);
@@ -192,8 +230,7 @@ class VoiceLogParser {
         final candidate = match.group(1)?.trim() ?? '';
         if (candidate.isNotEmpty &&
             !RegExp(r'^\d+$').hasMatch(candidate) &&
-            !RegExp(r'^(km|dram|amd|usd)$', caseSensitive: false)
-                .hasMatch(candidate)) {
+            !ignoredWords.contains(candidate.toLowerCase())) {
           return _capitalizeWords(candidate);
         }
       }
@@ -203,25 +240,32 @@ class VoiceLogParser {
 
   static String _extractCleanTitle(String raw, ServiceCategory category) {
     var cleaned = raw
-        // Strip leading action verbs
+        // Strip leading action verbs (EN, RU, HY)
         .replaceFirst(
           RegExp(
-            r'^(i\s+)?(changed|replaced|fixed|repaired|serviced|installed|did|поменял|заменил|сделал|փոխեցի|վերանորոգեցի)\s+(the\s+|my\s+)?',
+            r'^(?:i\s+)?(?:changed|replaced|fixed|repaired|serviced|installed|did|поменял|заменил|сделал|поставил|отремонтировал|починил|залил|փոխեցի|փոխել\s+եմ|վերանորոգեցի|սարքեցի|տեղադրեցի|արեցի|լցրեցի)\s+(?:the\s+|my\s+)?',
             caseSensitive: false,
           ),
           '',
         )
-        // Strip odometer / cost / mechanic trailing segments
+        // Strip odometer / cost / mechanic trailing segments (EN, RU, HY)
         .replaceAll(
           RegExp(
-            r'\b(at|on|for|cost|paid|with|by|master|varpet)\s+\d[\d,\s]*(km|kilometers?|dram|amd|usd|rub|\$|֏|₽|k|thousand)?.*$',
+            r'(?:^|[\s,.;:])(?:at|on|for|cost|paid|with|by|master|varpet|за|пробег|на\s+пробеге|у\s+мастера|в\s+сервисе|վարպետ|վազքը?|արժեքը?|վճարեցի)\s+\d[\d,\s]*(?:km|kilometers?|км|կմ|dram|amd|դրամ|драм|usd|eur|rub|руб|\$|€|֏|₽|k|thousand|тыс\.?|тысяч[иа]?|հազար)?.*$',
             caseSensitive: false,
           ),
           '',
         )
         .replaceAll(
           RegExp(
-            r'\b\d[\d,\s]*(km|kilometers?|км|կմ|dram|amd|դրամ|драм|usd|dollars?|\$|rub|₽|k|thousand|հազար|тысяч)\b.*$',
+            r'(?:^|[\s,.;:])\d[\d,\s]*(?:km|kilometers?|км|километр(?:ов|а|ы)?|կմ|կիլոմետր|dram|amd|դրամ|դր\.?|драм(?:ов|а)?|usd|dollars?|\$|доллар(?:ов|а)?|դոլար|eur|euro|€|евро|եվրո|rub|rubles?|₽|руб(?:лей|ля|\.)?|ռուբլի|k|thousand|հազար|тыс\.?|тысяч[иа]?)(?=$|[\s,.;:]).*$',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceAll(
+          RegExp(
+            r'(?:^|[\s,.;:])(?:with|by|at|у\s+мастера|в\s+сервисе|վարպետ|սերվիսում)\s+.*$',
             caseSensitive: false,
           ),
           '',

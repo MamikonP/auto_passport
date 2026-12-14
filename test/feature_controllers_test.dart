@@ -10,6 +10,7 @@ import 'package:auto_passport/core/services/dossier_pdf_service/dossier_pdf_serv
 import 'package:auto_passport/core/services/hive_database/hive_local_database_service.dart';
 import 'package:auto_passport/core/services/local_database_service.dart';
 import 'package:auto_passport/core/services/vehicle_sync_codec.dart';
+import 'package:auto_passport/core/services/voice/voice_log_parser.dart';
 import 'package:auto_passport/features/add_vehicle/controllers/add_vehicle_controller.dart';
 import 'package:auto_passport/features/dossier/controllers/dossier_controller.dart';
 import 'package:auto_passport/features/garage/controllers/garage_controller.dart';
@@ -967,6 +968,54 @@ void main() {
       expect(billingController.canAddVehicle(1), isTrue);
       expect(billingController.canAddVehicle(5), isTrue);
       expect(dossierController.isDossierUnlockedForActiveVehicle, isTrue);
+    });
+  });
+
+  group('VoiceLogParser Multilingual Tests (EN / HY / RU)', () {
+    test('parses Armenian service log accurately', () {
+      final parsed = VoiceLogParser.parse(
+        'Փոխեցի առջևի կալոդկաները 185000 կմ 45000 դրամ վարպետ Կարենի մոտ',
+      );
+      expect(parsed.category, ServiceCategory.brakes);
+      expect(parsed.odometerKm, 185000);
+      expect(parsed.totalCost, 45000);
+      expect(parsed.currency, Currency.amd);
+      expect(parsed.mechanicName, 'Կարենի');
+      expect(parsed.title.toLowerCase(), contains('կալոդկաները'));
+    });
+
+    test('parses Russian service log accurately', () {
+      final parsed = VoiceLogParser.parse(
+        'Поменял масло и фильтр 186500 км за 32000 драм в сервисе Liqui Moly',
+      );
+      expect(parsed.category, ServiceCategory.oilFilter);
+      expect(parsed.odometerKm, 186500);
+      expect(parsed.totalCost, 32000);
+      expect(parsed.currency, Currency.amd);
+      expect(parsed.mechanicName, 'Liqui Moly');
+      expect(parsed.title.toLowerCase(), contains('масло'));
+    });
+
+    test('parses Russian thousands & rubles accurately', () {
+      final parsed = VoiceLogParser.parse(
+        'Заменил передние амортизаторы пробег 188000 за 15 тыс руб у мастера Гаго',
+      );
+      expect(parsed.category, ServiceCategory.suspension);
+      expect(parsed.odometerKm, 188000);
+      expect(parsed.totalCost, 15000);
+      expect(parsed.currency, Currency.rub);
+      expect(parsed.mechanicName, 'Гаго');
+    });
+
+    test('parses Armenian thousands & USD accurately', () {
+      final parsed = VoiceLogParser.parse(
+        'Փոխեցի շարժիչի ռեմենը 210 հազար կմ 120 դոլար վարպետ Արամ',
+      );
+      expect(parsed.category, ServiceCategory.engine);
+      expect(parsed.odometerKm, 210000);
+      expect(parsed.totalCost, 120);
+      expect(parsed.currency, Currency.usd);
+      expect(parsed.mechanicName, 'Արամ');
     });
   });
 

@@ -41,11 +41,11 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
   bool _isStartingSession = false;
   bool _isInitializing = true;
   bool _isUpdatingFromSpeech = false;
-  int _consecutiveErrors = 0;
-  Timer? _restartTimer;
   Timer? _startWatchdogTimer;
   String _committedText = '';
   String _currentChunk = '';
+  String _selectedSpeechLang = 'en';
+  List<LocaleName> _availableLocales = const [];
   String? _resolvedLocaleId;
   DateTime? _lastSpeechResultAt;
   String? _statusMessage;
@@ -53,18 +53,41 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
   late int _defaultMileageKm;
   late VoiceParsedServiceLog _parsedLog;
 
-  static const List<String> _samplePhrases = [
-    'Changed front brake pads and rotors at 185000 km for 45000 dram with Master Karen',
-    'Engine oil and filter change 186500 km 32000 dram at Liqui Moly',
-    'Replaced front shock absorbers at 188000 km for 85000 dram with Gago Varpet',
-  ];
+  static const Map<String, List<String>> _samplePhrasesByLang = {
+    'en': [
+      'Changed front brake pads and rotors at 185000 km for 45000 dram with Master Karen',
+      'Engine oil and filter change 186500 km 32000 dram at Liqui Moly',
+      'Replaced front shock absorbers at 188000 km for 85000 dram with Gago Varpet',
+    ],
+    'hy': [
+      'Փոխեցի առջևի կալոդկաները 185000 կմ 45000 դրամ վարպետ Կարենի մոտ',
+      'Շարժիչի յուղ և ֆիլտր 186500 կմ 32000 դրամ սերվիսում Liqui Moly',
+      'Փոխեցի ամորտիզատորները 188000 կմ 85000 դրամ վարպետ Գագո',
+    ],
+    'ru': [
+      'Поменял передние тормозные колодки 185000 км за 45000 драм у мастера Карена',
+      'Заменил масло и фильтр 186500 км 32000 драм в сервисе Liqui Moly',
+      'Поменял передние амортизаторы 188000 км 85000 драм у мастера Гаго',
+    ],
+  };
+
+  List<String> get _currentSamplePhrases =>
+      _samplePhrasesByLang[_selectedSpeechLang] ?? _samplePhrasesByLang['en']!;
 
   @override
   void initState() {
     super.initState();
     final activeVehicle = Locator.timelineController.activeVehicle;
     _defaultMileageKm = activeVehicle?.mileageKm ?? 184250;
-    _parsedLog = VoiceLogParser.parse('', defaultOdometerKm: _defaultMileageKm);
+    final appLang = Locator.themeController.currentLocale.languageCode
+        .toLowerCase();
+    _selectedSpeechLang =
+        (appLang == 'hy' || appLang == 'ru') ? appLang : 'en';
+    _parsedLog = VoiceLogParser.parse(
+      '',
+      defaultOdometerKm: _defaultMileageKm,
+      defaultCurrency: Locator.settingsRepository.displayCurrency,
+    );
 
     _transcriptController.addListener(_onTranscriptChanged);
     _initSpeech();
@@ -73,8 +96,6 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
   @override
   void dispose() {
     _isManualListeningActive = false;
-    _restartTimer?.cancel();
-    _restartTimer = null;
     _startWatchdogTimer?.cancel();
     _startWatchdogTimer = null;
     if (_speechToText.statusListener == _onSpeechStatus) {
@@ -98,6 +119,7 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
       _parsedLog = VoiceLogParser.parse(
         _transcriptController.text,
         defaultOdometerKm: _defaultMileageKm,
+        defaultCurrency: Locator.settingsRepository.displayCurrency,
       );
     });
   }
@@ -119,7 +141,6 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
     if (status == 'listening') {
       _startWatchdogTimer?.cancel();
       _startWatchdogTimer = null;
-      _consecutiveErrors = 0;
       if (!_isListening) {
         setState(() {
           _isListening = true;
@@ -128,18 +149,20 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
       return;
     }
 
-    // Only restart once the native recognizer has fully finished ('done' or
-    // iOS 'doneNoResult'). Restarting on 'notListening' or finalResult collides
-    // with iOS AVAudioSession teardown / Android recognizer cleanup.
+    if (status == 'notListening') {
+      _commitCurrentChunk();
+      return;
+    }
+
+    // When the OS finishes listening after a silence pause, commit what was
+    // spoken and stop cleanly (no auto-restart loop). Tapping the mic again
+    // appends to the existing transcript without overwriting it.
     if (status == 'done' || status == 'doneNoResult') {
-      if (_isManualListeningActive) {
-        _commitCurrentChunk();
-        _scheduleRestart(Duration(milliseconds: _isIOS ? 500 : 350));
-      } else {
-        setState(() {
-          _isListening = false;
-        });
-      }
+      _commitCurrentChunk();
+      setState(() {
+        _isManualListeningActive = false;
+        _isListening = false;
+      });
     }
   }
 
@@ -147,74 +170,89 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
     if (!mounted) return;
     _startWatchdogTimer?.cancel();
     _startWatchdogTimer = null;
+    _commitCurrentChunk();
+
     final msg = errorNotification.errorMsg.toLowerCase();
-    final isRecoverable =
-        msg.contains('timeout') ||
-        msg.contains('no_match') ||
-        msg.contains('busy') ||
-        msg.contains('retry') ||
-        msg.contains('already_active') ||
-        msg.contains('interrupted');
+    final isNormalSilence =
+        msg.contains('timeout') || msg.contains('no_match');
 
-    if (_isManualListeningActive && isRecoverable && _consecutiveErrors < 5) {
-      _consecutiveErrors++;
-      _commitCurrentChunk();
-      final delayMs = (msg.contains('busy') || msg.contains('already_active'))
-          ? 700
-          : (_isIOS ? 500 : 350);
-      _scheduleRestart(Duration(milliseconds: delayMs));
-      return;
-    }
-
-    _restartTimer?.cancel();
     setState(() {
       _isManualListeningActive = false;
       _isListening = false;
-      _statusMessage =
-          'Microphone paused (${errorNotification.errorMsg}). Tap mic to resume or type below.';
+      if (!isNormalSilence) {
+        _statusMessage =
+            'Microphone paused (${errorNotification.errorMsg}). Tap mic to resume or type below.';
+      }
     });
   }
 
-  Future<String?> _resolvePreferredLocaleId() async {
-    try {
-      final locales = await _speechToText.locales();
-      if (locales.isEmpty) return _isIOS ? 'en-US' : null;
+  String? _resolveLocaleForLanguage(String langCode) {
+    String normalize(String id) => id.toLowerCase().replaceAll('_', '-');
 
-      String normalize(String id) => id.toLowerCase().replaceAll('_', '-');
-
-      String? findExact(List<String> preferredIds) {
-        for (final target in preferredIds) {
-          for (final loc in locales) {
-            if (normalize(loc.localeId) == target) {
-              return loc.localeId;
-            }
+    String? findExact(List<String> preferredIds) {
+      for (final target in preferredIds) {
+        for (final loc in _availableLocales) {
+          if (normalize(loc.localeId) == target) {
+            return loc.localeId;
           }
         }
-        return null;
       }
+      return null;
+    }
 
-      final appLang = Locator.themeController.currentLocale.languageCode
-          .toLowerCase();
+    if (langCode == 'ru') {
+      return findExact(['ru-ru', 'ru']) ?? (_isIOS ? 'ru-RU' : 'ru_RU');
+    }
+    if (langCode == 'hy') {
+      final exact = findExact(['hy-am', 'hy']);
+      if (exact != null) return exact;
+      // Android Google Speech supports Armenian online even if not listed in
+      // offline locales(); iOS SFSpeechRecognizer only works if Apple lists it.
+      return _isIOS ? null : 'hy_AM';
+    }
+    return findExact(['en-us', 'en-gb', 'en-au', 'en-ca']) ??
+        (_isIOS ? 'en-US' : 'en_US');
+  }
 
-      // Prefer canonical locales supported by both iOS SFSpeechRecognizer and
-      // Android SpeechRecognizer. iOS's speech_to_text plugin prepends
-      // Locale.preferredLanguages[0] (e.g. "en-AM") to locales() even when
-      // Apple has no speech model for that region, causing listening to start
-      // without ever firing onResult.
-      if (appLang == 'ru') {
-        final match = findExact(['ru-ru']);
-        if (match != null) return match;
-      } else if (appLang == 'hy' && !_isIOS) {
-        final match = findExact(['hy-am', 'hy']);
-        if (match != null) return match;
-      }
+  Future<void> _switchSpeechLanguage(String langCode) async {
+    if (_selectedSpeechLang == langCode) return;
 
-      final enMatch = findExact(['en-us', 'en-gb', 'en-au', 'en-ca']);
-      if (enMatch != null) return enMatch;
+    final wasListening = _isManualListeningActive;
+    _isManualListeningActive = false;
+    _startWatchdogTimer?.cancel();
+    _startWatchdogTimer = null;
+    _committedText = '';
+    _currentChunk = '';
+    _transcriptController.clear();
+    if (_speechToText.isListening) {
+      await _speechToText.stop();
+    }
 
-      return _isIOS ? 'en-US' : null;
-    } catch (_) {
-      return _isIOS ? 'en-US' : null;
+    final resolved = _resolveLocaleForLanguage(langCode);
+    if (!mounted) return;
+
+    if (resolved == null) {
+      setState(() {
+        _selectedSpeechLang = langCode;
+        _resolvedLocaleId = null;
+        _isListening = false;
+        _statusMessage =
+            'Armenian voice dictation is not supported by Apple Speech Recognition on this iOS device. Switch to EN or РУС to dictate, or type in Armenian below.';
+      });
+      return;
+    }
+
+    setState(() {
+      _selectedSpeechLang = langCode;
+      _resolvedLocaleId = resolved;
+      _statusMessage = null;
+      _isListening = false;
+    });
+
+    if (wasListening && _speechAvailable) {
+      await Future<void>.delayed(Duration(milliseconds: _isIOS ? 450 : 250));
+      if (!mounted) return;
+      await _startListening();
     }
   }
 
@@ -232,7 +270,18 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
         _speechToText.statusListener = _onSpeechStatus;
         _speechToText.errorListener = _onSpeechError;
         hasPerm = await _speechToText.hasPermission;
-        _resolvedLocaleId = await _resolvePreferredLocaleId();
+        try {
+          _availableLocales = await _speechToText.locales();
+        } catch (_) {
+          _availableLocales = const [];
+        }
+        _resolvedLocaleId = _resolveLocaleForLanguage(_selectedSpeechLang);
+        // If iOS does not support Armenian speech recognition when app UI is
+        // in Armenian, fall back cleanly to English speech while keeping UI HY.
+        if (_resolvedLocaleId == null && _selectedSpeechLang == 'hy') {
+          _selectedSpeechLang = 'en';
+          _resolvedLocaleId = _resolveLocaleForLanguage('en');
+        }
       }
 
       if (!mounted) return;
@@ -259,23 +308,23 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
     }
   }
 
-  void _scheduleRestart(Duration delay) {
-    if (!_isManualListeningActive || !mounted) return;
-    _restartTimer?.cancel();
-    _restartTimer = Timer(delay, () {
-      if (!mounted || !_isManualListeningActive) return;
-      _startSpeechSession();
-    });
-  }
-
   Future<void> _startListening() async {
     if (!_speechAvailable) {
       await _initSpeech();
       return;
     }
 
-    _restartTimer?.cancel();
-    _consecutiveErrors = 0;
+    if (_resolvedLocaleId == null) {
+      setState(() {
+        _isManualListeningActive = false;
+        _isListening = false;
+        _statusMessage =
+            'Armenian voice dictation is not supported by Apple Speech Recognition on this iOS device. Switch to EN or РУС to dictate, or type in Armenian below.';
+      });
+      return;
+    }
+
+    // Preserve everything already in the text field so new speech only appends.
     _committedText = _transcriptController.text.trim();
     _currentChunk = '';
 
@@ -303,13 +352,10 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
           listenMode: ListenMode.dictation,
           localeId: _resolvedLocaleId,
           listenFor: Duration(seconds: _isIOS ? 55 : 60),
-          pauseFor: _isIOS ? null : const Duration(seconds: 5),
+          pauseFor: _isIOS ? null : const Duration(seconds: 6),
         ),
       );
 
-      // On iOS, native listenForSpeech can return false silently if a previous
-      // task is still tearing down (and isListening updates asynchronously on
-      // the 'listening' status callback). Check after a short grace window.
       if (mounted && _isManualListeningActive) {
         _startWatchdogTimer = Timer(
           const Duration(milliseconds: 1500),
@@ -319,33 +365,23 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
                 _speechToText.isListening) {
               return;
             }
-            if (_consecutiveErrors < 3) {
-              _consecutiveErrors++;
-              await _speechToText.cancel();
-              _scheduleRestart(const Duration(milliseconds: 600));
-            } else {
-              setState(() {
-                _isManualListeningActive = false;
-                _isListening = false;
-                _statusMessage = 'Microphone could not start. Make sure Dictation & Microphone access are enabled in Settings, or type below.';
-              });
-            }
+            await _speechToText.cancel();
+            if (!mounted) return;
+            setState(() {
+              _isManualListeningActive = false;
+              _isListening = false;
+            });
           },
         );
       }
     } catch (e) {
       if (!mounted) return;
-      if (_isManualListeningActive && _consecutiveErrors < 3) {
-        _consecutiveErrors++;
-        _scheduleRestart(const Duration(milliseconds: 600));
-      } else {
-        setState(() {
-          _isManualListeningActive = false;
-          _isListening = false;
-          _statusMessage =
-              'Could not start microphone ($e). Tap mic to retry or type below.';
-        });
-      }
+      setState(() {
+        _isManualListeningActive = false;
+        _isListening = false;
+        _statusMessage =
+            'Could not start microphone ($e). Tap mic to retry or type below.';
+      });
     } finally {
       _isStartingSession = false;
     }
@@ -353,8 +389,6 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
 
   Future<void> _stopListening() async {
     _isManualListeningActive = false;
-    _restartTimer?.cancel();
-    _restartTimer = null;
     _startWatchdogTimer?.cancel();
     _startWatchdogTimer = null;
     _commitCurrentChunk();
@@ -407,8 +441,6 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
       _commitCurrentChunk();
       return;
     }
-
-    _consecutiveErrors = 0;
 
     // If the engine reset its recognition buffer after a pause and started a
     // brand new phrase, commit the previous chunk so new words only append.
@@ -532,7 +564,19 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+
+        // Speech Recognition Language Selector (EN / ՀԱՅ / РУС)
+        Row(
+          children: [
+            _buildSpeechLangChip(code: 'en', label: 'EN'),
+            const SizedBox(width: 8),
+            _buildSpeechLangChip(code: 'hy', label: 'ՀԱՅ'),
+            const SizedBox(width: 8),
+            _buildSpeechLangChip(code: 'ru', label: 'РУС'),
+          ],
+        ),
+        const SizedBox(height: 14),
 
         // Microphone Trigger Banner
         Center(
@@ -641,7 +685,7 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: _samplePhrases.map((phrase) {
+            children: _currentSamplePhrases.map((phrase) {
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ActionChip(
@@ -777,6 +821,42 @@ class _VoiceServiceLogSheetState extends State<VoiceServiceLogSheet> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSpeechLangChip({
+    required String code,
+    required String label,
+  }) {
+    final isSelected = _selectedSpeechLang == code;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _switchSpeechLanguage(code),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.primary.withValues(alpha: 0.22)
+                : AppColors.darkBackground,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isSelected ? AppColors.primaryLight : AppColors.darkBorder,
+              width: isSelected ? 1.3 : 1,
+            ),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
