@@ -1869,6 +1869,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock & Download PDF'**
   String get unlockAndDownloadPdfNoPrice;
+
+  /// No description provided for @licensePlateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'License Plate (Optional)'**
+  String get licensePlateLabel;
+
+  /// No description provided for @licensePlateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 35 AP 777'**
+  String get licensePlateHint;
 }
 
 class _AppLocalizationsDelegate

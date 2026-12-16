@@ -354,7 +354,9 @@ class DossierPdfServiceImp implements DossierPdfService {
                     ),
                     pw.SizedBox(height: 4),
                     pw.Text(
-                      '${vehicle.fuelPowertrain}  |  ${vehicle.bodyType}  |  Plate: ${vehicle.licensePlate}',
+                      vehicle.licensePlate.trim().isNotEmpty
+                          ? '${vehicle.fuelPowertrain}  |  ${vehicle.bodyType}  |  Plate: ${vehicle.licensePlate.trim()}'
+                          : '${vehicle.fuelPowertrain}  |  ${vehicle.bodyType}',
                       style: const pw.TextStyle(
                         fontSize: 10,
                         color: PdfColor.fromInt(0xFFCBD5E1),

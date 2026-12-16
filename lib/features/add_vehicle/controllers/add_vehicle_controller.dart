@@ -56,6 +56,9 @@ abstract class _AddVehicleControllerBase with Store {
   String bodyType = BodyTypeOptions.values.first.value;
 
   @observable
+  String licensePlate = '';
+
+  @observable
   int mileage = 0;
 
   @observable
@@ -93,6 +96,9 @@ abstract class _AddVehicleControllerBase with Store {
 
   @action
   void setBodyType(String val) => bodyType = val;
+
+  @action
+  void setLicensePlate(String val) => licensePlate = val;
 
   @action
   void setMileage(int val) => mileage = val;
@@ -216,6 +222,7 @@ abstract class _AddVehicleControllerBase with Store {
       year: year,
       fuelPowertrain: fuelPowertrain,
       bodyType: bodyType,
+      licensePlate: licensePlate,
       mileage: mileage,
       distanceUnit: distanceUnit,
       currency: currency,
@@ -238,6 +245,7 @@ abstract class _AddVehicleControllerBase with Store {
       year: year,
       fuelPowertrain: fuelPowertrain,
       bodyType: bodyType,
+      licensePlate: licensePlate,
       mileage: mileage,
       distanceUnit: distanceUnit,
       currency: currency,

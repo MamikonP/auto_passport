@@ -230,7 +230,7 @@ return $default(_that.id,_that.make,_that.model,_that.year,_that.vin,_that.fuelP
 @JsonSerializable()
 
 class _VehiclePassportModel extends VehiclePassportModel {
-  const _VehiclePassportModel({required this.id, required this.make, required this.model, required this.year, required this.vin, required this.fuelPowertrain, required this.bodyType, required this.currentMileage, this.distanceUnit = DistanceUnit.km, this.currency = Currency.amd, this.isActive = false, this.photoUrl, this.licensePlate = '37 XX 777', this.lifetimeTotalSpentOverride, this.totalVerifiedRecordsOverride,  List<ServiceRecordModel> serviceRecords = const <ServiceRecordModel>[]}): _serviceRecords = serviceRecords,super._();
+  const _VehiclePassportModel({required this.id, required this.make, required this.model, required this.year, required this.vin, required this.fuelPowertrain, required this.bodyType, required this.currentMileage, this.distanceUnit = DistanceUnit.km, this.currency = Currency.amd, this.isActive = false, this.photoUrl, this.licensePlate = '', this.lifetimeTotalSpentOverride, this.totalVerifiedRecordsOverride,  List<ServiceRecordModel> serviceRecords = const <ServiceRecordModel>[]}): _serviceRecords = serviceRecords,super._();
   factory _VehiclePassportModel.fromJson(Map<String, dynamic> json) => _$VehiclePassportModelFromJson(json);
 
 @override final  String id;

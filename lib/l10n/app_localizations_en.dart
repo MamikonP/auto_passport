@@ -1005,4 +1005,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlockAndDownloadPdfNoPrice => 'Unlock & Download PDF';
+
+  @override
+  String get licensePlateLabel => 'License Plate (Optional)';
+
+  @override
+  String get licensePlateHint => 'e.g. 35 AP 777';
 }

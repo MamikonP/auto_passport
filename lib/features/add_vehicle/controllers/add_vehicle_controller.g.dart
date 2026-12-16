@@ -117,6 +117,24 @@ mixin _$AddVehicleController on _AddVehicleControllerBase, Store {
     });
   }
 
+  late final _$licensePlateAtom = Atom(
+    name: '_AddVehicleControllerBase.licensePlate',
+    context: context,
+  );
+
+  @override
+  String get licensePlate {
+    _$licensePlateAtom.reportRead();
+    return super.licensePlate;
+  }
+
+  @override
+  set licensePlate(String value) {
+    _$licensePlateAtom.reportWrite(value, super.licensePlate, () {
+      super.licensePlate = value;
+    });
+  }
+
   late final _$mileageAtom = Atom(
     name: '_AddVehicleControllerBase.mileage',
     context: context,
@@ -343,6 +361,17 @@ mixin _$AddVehicleController on _AddVehicleControllerBase, Store {
   }
 
   @override
+  void setLicensePlate(String val) {
+    final _$actionInfo = _$_AddVehicleControllerBaseActionController
+        .startAction(name: '_AddVehicleControllerBase.setLicensePlate');
+    try {
+      return super.setLicensePlate(val);
+    } finally {
+      _$_AddVehicleControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void setMileage(int val) {
     final _$actionInfo = _$_AddVehicleControllerBaseActionController
         .startAction(name: '_AddVehicleControllerBase.setMileage');
@@ -439,6 +468,7 @@ model: ${model},
 year: ${year},
 fuelPowertrain: ${fuelPowertrain},
 bodyType: ${bodyType},
+licensePlate: ${licensePlate},
 mileage: ${mileage},
 distanceUnit: ${distanceUnit},
 currency: ${currency},

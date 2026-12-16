@@ -32,6 +32,7 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
   late final TextEditingController _makeTextController;
   late final TextEditingController _modelTextController;
   late final TextEditingController _yearTextController;
+  late final TextEditingController _licensePlateTextController;
   late final TextEditingController _mileageTextController;
 
   bool _isVinScannedFromCamera = false;
@@ -53,6 +54,9 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
     _yearTextController = TextEditingController(
       text: _controller.year > 0 ? _controller.year.toString() : '',
     );
+    _licensePlateTextController = TextEditingController(
+      text: _controller.licensePlate,
+    );
     _mileageTextController = TextEditingController(
       text: _controller.mileage > 0 ? _controller.mileage.toString() : '',
     );
@@ -64,6 +68,7 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
     _makeTextController.dispose();
     _modelTextController.dispose();
     _yearTextController.dispose();
+    _licensePlateTextController.dispose();
     _mileageTextController.dispose();
     super.dispose();
   }
@@ -78,6 +83,7 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
     controller.setYear(vehicle.year);
     controller.setMileage(vehicle.mileageKm);
     controller.setBodyType(vehicle.bodyType);
+    controller.setLicensePlate(vehicle.licensePlate);
     controller.setFuel(vehicle.fuelPowertrain);
     controller.setDistanceUnit(vehicle.distanceUnit);
     controller.setCurrency(vehicle.currency);
@@ -93,6 +99,7 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
       _controller.setYear(
         int.tryParse(_yearTextController.text.trim()) ?? 2013,
       );
+      _controller.setLicensePlate(_licensePlateTextController.text.trim());
       _controller.setMileage(
         int.tryParse(_mileageTextController.text.replaceAll(',', '').trim()) ??
             142000,
@@ -755,6 +762,19 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
                       },
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                label: l10n.licensePlateLabel,
+                controller: _licensePlateTextController,
+                textCapitalization: TextCapitalization.characters,
+                hintText: l10n.licensePlateHint,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
                 ),
               ),
               const SizedBox(height: 16),

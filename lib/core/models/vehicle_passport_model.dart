@@ -24,7 +24,7 @@ abstract class VehiclePassportModel with _$VehiclePassportModel {
     @Default(Currency.amd) Currency currency,
     @Default(false) bool isActive,
     String? photoUrl,
-    @Default('37 XX 777') String licensePlate,
+    @Default('') String licensePlate,
     double? lifetimeTotalSpentOverride,
     int? totalVerifiedRecordsOverride,
     @Default(<ServiceRecordModel>[]) List<ServiceRecordModel> serviceRecords,

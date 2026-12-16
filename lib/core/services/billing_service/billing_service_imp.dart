@@ -149,14 +149,20 @@ class BillingServiceImp implements BillingService {
       _storeProductDetails.clear();
       final mapped = <String, BillingProduct>{};
       for (final details in response.productDetails) {
-        _storeProductDetails[details.id] = details;
-        mapped[details.id] = BillingProduct(
-          id: details.id,
-          title: details.title,
-          description: details.description,
-          price: details.price,
-          isSubscription: BillingProductIds.subscriptionIds.contains(
-            details.id,
+        // On Google Play Billing v5+, a subscription with multiple offers/base
+        // plans can return multiple entries with the same product ID. Keep the
+        // first entry so a trailing offer doesn't overwrite the primary plan.
+        _storeProductDetails.putIfAbsent(details.id, () => details);
+        mapped.putIfAbsent(
+          details.id,
+          () => BillingProduct(
+            id: details.id,
+            title: details.title,
+            description: details.description,
+            price: details.price,
+            isSubscription: BillingProductIds.subscriptionIds.contains(
+              details.id,
+            ),
           ),
         );
       }
@@ -241,7 +247,11 @@ class BillingServiceImp implements BillingService {
 
     _emit(_state.copyWith(isPurchasing: true, errorMessage: null));
 
-    final product = _storeProductDetails[productId];
+    var product = _storeProductDetails[productId];
+    if (_state.isStoreAvailable && product == null) {
+      await refreshProducts();
+      product = _storeProductDetails[productId];
+    }
     if (_state.isStoreAvailable && product != null) {
       try {
         _activePurchaseCompleter = Completer<bool>();
@@ -416,11 +426,15 @@ class BillingServiceImp implements BillingService {
           if (purchase.pendingCompletePurchase) {
             await _iap.completePurchase(purchase);
           }
+          final errCode = purchase.error?.code;
+          final errMsg = purchase.error?.message;
+          final formattedError = (errCode != null && errCode.isNotEmpty)
+              ? '${errMsg ?? 'Purchase failed'} ($errCode)'
+              : (errMsg ?? 'Purchase failed. Please retry.');
           _emit(
             _state.copyWith(
               isPurchasing: false,
-              errorMessage:
-                  purchase.error?.message ?? 'Purchase failed. Please retry.',
+              errorMessage: formattedError,
             ),
           );
           _completePendingPurchase(false);

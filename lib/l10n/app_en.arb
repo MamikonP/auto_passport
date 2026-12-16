@@ -522,5 +522,7 @@
   "couldNotOpenLinkToast": "Could not open link",
   "storeUnavailableLabel": "Unavailable",
   "subscriptionsUnavailableMessage": "Subscriptions are currently unavailable. Check your store connection and try again.",
-  "unlockAndDownloadPdfNoPrice": "Unlock & Download PDF"
+  "unlockAndDownloadPdfNoPrice": "Unlock & Download PDF",
+  "licensePlateLabel": "License Plate (Optional)",
+  "licensePlateHint": "e.g. 35 AP 777"
 }

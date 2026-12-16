@@ -1007,4 +1007,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unlockAndDownloadPdfNoPrice => 'Открыть и скачать PDF';
+
+  @override
+  String get licensePlateLabel => 'Госномер (необязательно)';
+
+  @override
+  String get licensePlateHint => 'напр. 35 AP 777';
 }

@@ -24,7 +24,7 @@ _VehiclePassportModel _$VehiclePassportModelFromJson(
       $enumDecodeNullable(_$CurrencyEnumMap, json['currency']) ?? Currency.amd,
   isActive: json['isActive'] as bool? ?? false,
   photoUrl: json['photoUrl'] as String?,
-  licensePlate: json['licensePlate'] as String? ?? '37 XX 777',
+  licensePlate: json['licensePlate'] as String? ?? '',
   lifetimeTotalSpentOverride: (json['lifetimeTotalSpentOverride'] as num?)
       ?.toDouble(),
   totalVerifiedRecordsOverride: (json['totalVerifiedRecordsOverride'] as num?)

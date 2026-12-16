@@ -72,11 +72,10 @@ mixin _$BillingController on _BillingControllerBase, Store {
   Computed<String?>? _$proYearlyPriceComputed;
 
   @override
-  String? get proYearlyPrice =>
-      (_$proYearlyPriceComputed ??= Computed<String?>(
-        () => super.proYearlyPrice,
-        name: '_BillingControllerBase.proYearlyPrice',
-      )).value;
+  String? get proYearlyPrice => (_$proYearlyPriceComputed ??= Computed<String?>(
+    () => super.proYearlyPrice,
+    name: '_BillingControllerBase.proYearlyPrice',
+  )).value;
   Computed<String?>? _$errorMessageComputed;
 
   @override

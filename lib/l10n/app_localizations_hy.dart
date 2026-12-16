@@ -1012,4 +1012,10 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get unlockAndDownloadPdfNoPrice => 'Բացել և ներբեռնել PDF';
+
+  @override
+  String get licensePlateLabel => 'Պետհամարանիշ (ոչ պարտադիր)';
+
+  @override
+  String get licensePlateHint => 'օր.՝ 35 AP 777';
 }

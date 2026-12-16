@@ -13,7 +13,7 @@ part of 'billing_state_model.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$BillingProduct {
+mixin _$BillingProduct implements DiagnosticableTreeMixin {
 
  String get id; String get title; String get description; String get price; bool get isSubscription;
 /// Create a copy of BillingProduct
@@ -23,6 +23,13 @@ mixin _$BillingProduct {
 $BillingProductCopyWith<BillingProduct> get copyWith => _$BillingProductCopyWithImpl<BillingProduct>(this as BillingProduct, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as BillingProduct;
+  properties
+    ..add(DiagnosticsProperty('type', 'BillingProduct'))
+    ..add(DiagnosticsProperty('id', _this.id))..add(DiagnosticsProperty('title', _this.title))..add(DiagnosticsProperty('description', _this.description))..add(DiagnosticsProperty('price', _this.price))..add(DiagnosticsProperty('isSubscription', _this.isSubscription));
+}
 
 @override
 bool operator ==(Object other) {
@@ -38,7 +45,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as BillingProduct;
   return 'BillingProduct(id: ${_this.id}, title: ${_this.title}, description: ${_this.description}, price: ${_this.price}, isSubscription: ${_this.isSubscription})';
 }
@@ -215,7 +222,7 @@ return $default(_that.id,_that.title,_that.description,_that.price,_that.isSubsc
 /// @nodoc
 
 
-class _BillingProduct implements BillingProduct {
+class _BillingProduct with DiagnosticableTreeMixin implements BillingProduct {
   const _BillingProduct({required this.id, required this.title, required this.description, required this.price, required this.isSubscription});
   
 
@@ -232,6 +239,12 @@ class _BillingProduct implements BillingProduct {
 _$BillingProductCopyWith<_BillingProduct> get copyWith => __$BillingProductCopyWithImpl<_BillingProduct>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'BillingProduct'))
+    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('price', price))..add(DiagnosticsProperty('isSubscription', isSubscription));
+}
 
 @override
 bool operator ==(Object other) {
@@ -245,7 +258,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'BillingProduct(id: $id, title: $title, description: $description, price: $price, isSubscription: $isSubscription)';
 }
 
@@ -289,7 +302,7 @@ as bool,
 }
 
 /// @nodoc
-mixin _$BillingStateModel {
+mixin _$BillingStateModel implements DiagnosticableTreeMixin {
 
  bool get isStoreAvailable; bool get isLoading; bool get isPurchasing; bool get isProSubscribed; String? get activeSubscriptionProductId; Set<String> get unlockedVehicleIds; Map<String, BillingProduct> get products; String? get errorMessage;
 /// Create a copy of BillingStateModel
@@ -299,6 +312,13 @@ mixin _$BillingStateModel {
 $BillingStateModelCopyWith<BillingStateModel> get copyWith => _$BillingStateModelCopyWithImpl<BillingStateModel>(this as BillingStateModel, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as BillingStateModel;
+  properties
+    ..add(DiagnosticsProperty('type', 'BillingStateModel'))
+    ..add(DiagnosticsProperty('isStoreAvailable', _this.isStoreAvailable))..add(DiagnosticsProperty('isLoading', _this.isLoading))..add(DiagnosticsProperty('isPurchasing', _this.isPurchasing))..add(DiagnosticsProperty('isProSubscribed', _this.isProSubscribed))..add(DiagnosticsProperty('activeSubscriptionProductId', _this.activeSubscriptionProductId))..add(DiagnosticsProperty('unlockedVehicleIds', _this.unlockedVehicleIds))..add(DiagnosticsProperty('products', _this.products))..add(DiagnosticsProperty('errorMessage', _this.errorMessage));
+}
 
 @override
 bool operator ==(Object other) {
@@ -314,7 +334,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as BillingStateModel;
   return 'BillingStateModel(isStoreAvailable: ${_this.isStoreAvailable}, isLoading: ${_this.isLoading}, isPurchasing: ${_this.isPurchasing}, isProSubscribed: ${_this.isProSubscribed}, activeSubscriptionProductId: ${_this.activeSubscriptionProductId}, unlockedVehicleIds: ${_this.unlockedVehicleIds}, products: ${_this.products}, errorMessage: ${_this.errorMessage})';
 }
@@ -494,7 +514,7 @@ return $default(_that.isStoreAvailable,_that.isLoading,_that.isPurchasing,_that.
 /// @nodoc
 
 
-class _BillingStateModel extends BillingStateModel {
+class _BillingStateModel extends BillingStateModel with DiagnosticableTreeMixin {
   const _BillingStateModel({this.isStoreAvailable = false, this.isLoading = false, this.isPurchasing = false, this.isProSubscribed = false, this.activeSubscriptionProductId,  Set<String> unlockedVehicleIds = const <String>{},  Map<String, BillingProduct> products = const <String, BillingProduct>{}, this.errorMessage}): _unlockedVehicleIds = unlockedVehicleIds,_products = products,super._();
   
 
@@ -526,6 +546,12 @@ class _BillingStateModel extends BillingStateModel {
 _$BillingStateModelCopyWith<_BillingStateModel> get copyWith => __$BillingStateModelCopyWithImpl<_BillingStateModel>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'BillingStateModel'))
+    ..add(DiagnosticsProperty('isStoreAvailable', isStoreAvailable))..add(DiagnosticsProperty('isLoading', isLoading))..add(DiagnosticsProperty('isPurchasing', isPurchasing))..add(DiagnosticsProperty('isProSubscribed', isProSubscribed))..add(DiagnosticsProperty('activeSubscriptionProductId', activeSubscriptionProductId))..add(DiagnosticsProperty('unlockedVehicleIds', unlockedVehicleIds))..add(DiagnosticsProperty('products', products))..add(DiagnosticsProperty('errorMessage', errorMessage));
+}
 
 @override
 bool operator ==(Object other) {
@@ -539,7 +565,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'BillingStateModel(isStoreAvailable: $isStoreAvailable, isLoading: $isLoading, isPurchasing: $isPurchasing, isProSubscribed: $isProSubscribed, activeSubscriptionProductId: $activeSubscriptionProductId, unlockedVehicleIds: $unlockedVehicleIds, products: $products, errorMessage: $errorMessage)';
 }
 

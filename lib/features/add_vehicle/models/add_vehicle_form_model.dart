@@ -8,6 +8,7 @@ class AddVehicleFormModel {
   final int year;
   final String fuelPowertrain;
   final String bodyType;
+  final String licensePlate;
   final int mileage;
   final DistanceUnit distanceUnit;
   final Currency currency;
@@ -22,6 +23,7 @@ class AddVehicleFormModel {
     required this.year,
     required this.fuelPowertrain,
     required this.bodyType,
+    this.licensePlate = '',
     required this.mileage,
     required this.distanceUnit,
     required this.currency,
@@ -43,7 +45,7 @@ class AddVehicleFormModel {
       currency: currency,
       isActive: true,
       photoUrl: photoPath,
-      licensePlate: '77 VV 707',
+      licensePlate: licensePlate.trim().toUpperCase(),
       serviceRecords: const [],
     );
   }
