@@ -76,6 +76,30 @@ mixin _$SettingsController on _SettingsControllerBase, Store {
   }
 
   @override
+  void applyCurrentLanguage() {
+    final _$actionInfo = _$_SettingsControllerBaseActionController.startAction(
+      name: '_SettingsControllerBase.applyCurrentLanguage',
+    );
+    try {
+      return super.applyCurrentLanguage();
+    } finally {
+      _$_SettingsControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void syncSystemLanguageIfNeeded() {
+    final _$actionInfo = _$_SettingsControllerBaseActionController.startAction(
+      name: '_SettingsControllerBase.syncSystemLanguageIfNeeded',
+    );
+    try {
+      return super.syncSystemLanguageIfNeeded();
+    } finally {
+      _$_SettingsControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void setDisplayCurrency(Currency currency) {
     final _$actionInfo = _$_SettingsControllerBaseActionController.startAction(
       name: '_SettingsControllerBase.setDisplayCurrency',

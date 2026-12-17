@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:mobx/mobx.dart';
 
 import '../di/locator.dart';
@@ -17,7 +19,26 @@ abstract class _SettingsRepositoryBase with Store {
       : databaseService = databaseService ?? Locator.databaseService;
 
   @observable
-  String appLanguage = 'English';
+  String appLanguage = resolveSystemLanguage();
+
+  bool hasUserSelectedLanguage = false;
+
+  /// Resolves the best supported app language from the device's system locales,
+  /// falling back to English if none of the system locales are supported.
+  static String resolveSystemLanguage() {
+    final locales = PlatformDispatcher.instance.locales;
+    for (final locale in locales) {
+      switch (locale.languageCode.toLowerCase()) {
+        case 'hy':
+          return 'Հայերեն';
+        case 'ru':
+          return 'Русский';
+        case 'en':
+          return 'English';
+      }
+    }
+    return 'English';
+  }
 
   @observable
   Currency displayCurrency = Currency.amd;
@@ -43,8 +64,12 @@ abstract class _SettingsRepositoryBase with Store {
     );
     final savedCloud = await databaseService.getSetting<bool>('cloud_synced');
 
-    if (savedLang != null) {
+    if (savedLang != null && savedLang.isNotEmpty) {
+      hasUserSelectedLanguage = true;
       appLanguage = savedLang;
+    } else {
+      hasUserSelectedLanguage = false;
+      appLanguage = resolveSystemLanguage();
     }
     if (savedCurrency != null) {
       displayCurrency = Currency.fromString(savedCurrency);
@@ -62,8 +87,16 @@ abstract class _SettingsRepositoryBase with Store {
 
   @action
   void setAppLanguage(String lang) {
+    hasUserSelectedLanguage = true;
     appLanguage = lang;
     databaseService.saveSetting('app_language', lang);
+  }
+
+  @action
+  void syncWithSystemLanguage() {
+    if (!hasUserSelectedLanguage) {
+      appLanguage = resolveSystemLanguage();
+    }
   }
 
   @action

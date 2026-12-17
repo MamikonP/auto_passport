@@ -131,6 +131,18 @@ mixin _$SettingsRepository on _SettingsRepositoryBase, Store {
   }
 
   @override
+  void syncWithSystemLanguage() {
+    final _$actionInfo = _$_SettingsRepositoryBaseActionController.startAction(
+      name: '_SettingsRepositoryBase.syncWithSystemLanguage',
+    );
+    try {
+      return super.syncWithSystemLanguage();
+    } finally {
+      _$_SettingsRepositoryBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void setDisplayCurrency(Currency currency) {
     final _$actionInfo = _$_SettingsRepositoryBaseActionController.startAction(
       name: '_SettingsRepositoryBase.setDisplayCurrency',

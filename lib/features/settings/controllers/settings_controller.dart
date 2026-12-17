@@ -49,6 +49,25 @@ abstract class _SettingsControllerBase with Store {
   @action
   void setAppLanguage(String lang) {
     _settingsRepository.setAppLanguage(lang);
+    _applyLocale(lang);
+  }
+
+  /// Applies the currently resolved language to [ThemeController] without
+  /// overwriting the persisted user preference.
+  @action
+  void applyCurrentLanguage() {
+    _applyLocale(_settingsRepository.appLanguage);
+  }
+
+  /// Updates the active locale when the OS language changes, unless the user
+  /// has explicitly chosen a language in Settings.
+  @action
+  void syncSystemLanguageIfNeeded() {
+    _settingsRepository.syncWithSystemLanguage();
+    _applyLocale(_settingsRepository.appLanguage);
+  }
+
+  void _applyLocale(String lang) {
     if (lang == 'Հայերեն') {
       _themeController.setLocale(const Locale('hy'));
     } else if (lang == 'Русский') {

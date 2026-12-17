@@ -199,7 +199,7 @@ class Locator {
     await databaseService.init();
     await billingController.init();
     await settingsRepository.loadSettings();
-    settingsController.setAppLanguage(settingsRepository.appLanguage);
+    settingsController.applyCurrentLanguage();
     await vehicleRepository.loadFromDatabase();
   }
 

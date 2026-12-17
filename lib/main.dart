@@ -48,6 +48,11 @@ class _AutoPassportAppState extends State<AutoPassportApp>
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    Locator.settingsController.syncSystemLanguageIfNeeded();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final themeController = Locator.themeController;
 
