@@ -1014,4 +1014,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addVehicleButton => 'Add Vehicle';
+
+  @override
+  String get tapAgainToExitToast => 'Tap back again to exit';
 }

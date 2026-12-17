@@ -525,5 +525,6 @@
   "unlockAndDownloadPdfNoPrice": "Unlock & Download PDF",
   "licensePlateLabel": "License Plate (Optional)",
   "licensePlateHint": "e.g. 35 AP 777",
-  "addVehicleButton": "Add Vehicle"
+  "addVehicleButton": "Add Vehicle",
+  "tapAgainToExitToast": "Tap back again to exit"
 }

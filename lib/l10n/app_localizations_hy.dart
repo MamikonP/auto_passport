@@ -1021,4 +1021,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get addVehicleButton => 'Ավելացնել մեքենա';
+
+  @override
+  String get tapAgainToExitToast => 'Կրկին սեղմեք՝ դուրս գալու համար';
 }

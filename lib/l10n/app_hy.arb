@@ -297,5 +297,6 @@
   "unlockAndDownloadPdfNoPrice": "Բացել և ներբեռնել PDF",
   "licensePlateLabel": "Պետհամարանիշ (ոչ պարտադիր)",
   "licensePlateHint": "օր.՝ 35 AP 777",
-  "addVehicleButton": "Ավելացնել մեքենա"
+  "addVehicleButton": "Ավելացնել մեքենա",
+  "tapAgainToExitToast": "Կրկին սեղմեք՝ դուրս գալու համար"
 }

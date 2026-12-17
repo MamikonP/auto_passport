@@ -1887,6 +1887,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Vehicle'**
   String get addVehicleButton;
+
+  /// No description provided for @tapAgainToExitToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap back again to exit'**
+  String get tapAgainToExitToast;
 }
 
 class _AppLocalizationsDelegate

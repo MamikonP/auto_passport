@@ -297,5 +297,6 @@
   "unlockAndDownloadPdfNoPrice": "Открыть и скачать PDF",
   "licensePlateLabel": "Госномер (необязательно)",
   "licensePlateHint": "напр. 35 AP 777",
-  "addVehicleButton": "Добавить авто"
+  "addVehicleButton": "Добавить авто",
+  "tapAgainToExitToast": "Нажмите ещё раз, чтобы выйти"
 }

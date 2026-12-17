@@ -1016,4 +1016,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get addVehicleButton => 'Добавить авто';
+
+  @override
+  String get tapAgainToExitToast => 'Нажмите ещё раз, чтобы выйти';
 }
