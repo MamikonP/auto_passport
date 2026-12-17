@@ -1013,4 +1013,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get licensePlateHint => 'напр. 35 AP 777';
+
+  @override
+  String get addVehicleButton => 'Добавить авто';
 }

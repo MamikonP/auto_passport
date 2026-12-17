@@ -524,5 +524,6 @@
   "subscriptionsUnavailableMessage": "Subscriptions are currently unavailable. Check your store connection and try again.",
   "unlockAndDownloadPdfNoPrice": "Unlock & Download PDF",
   "licensePlateLabel": "License Plate (Optional)",
-  "licensePlateHint": "e.g. 35 AP 777"
+  "licensePlateHint": "e.g. 35 AP 777",
+  "addVehicleButton": "Add Vehicle"
 }

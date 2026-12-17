@@ -243,15 +243,21 @@ class RecordDetailView extends StatelessWidget {
                   top: BorderSide(color: AppColors.darkBorder, width: 1),
                 ),
               ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: double.infinity,
+                  minHeight: 50,
+                ),
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: record.includeInDossier
                         ? AppColors.primary
                         : AppColors.darkSurfaceVariant,
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -262,13 +268,17 @@ class RecordDetailView extends StatelessWidget {
                         : Icons.description_outlined,
                     size: 18,
                   ),
-                  label: Text(
-                    record.includeInDossier
-                        ? l10n.includedInResaleDossier
-                        : l10n.includeInResaleDossier,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      record.includeInDossier
+                          ? l10n.includedInResaleDossier
+                          : l10n.includeInResaleDossier,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   onPressed: () {

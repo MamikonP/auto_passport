@@ -1018,4 +1018,7 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get licensePlateHint => 'օր.՝ 35 AP 777';
+
+  @override
+  String get addVehicleButton => 'Ավելացնել մեքենա';
 }

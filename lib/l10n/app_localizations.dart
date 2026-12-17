@@ -1881,6 +1881,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. 35 AP 777'**
   String get licensePlateHint;
+
+  /// No description provided for @addVehicleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Vehicle'**
+  String get addVehicleButton;
 }
 
 class _AppLocalizationsDelegate

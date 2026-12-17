@@ -7,6 +7,7 @@ import '../../../core/di/locator.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_confirmation_dialog.dart';
+import '../../../core/widgets/pro_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../intake/views/intake_modal.dart';
 import '../controllers/timeline_controller.dart';
@@ -96,26 +97,7 @@ class TimelineFeedView extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  if (Locator.billingController.isProSubscribed)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        gradient: AppColors.proBadgeGradient,
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        l10n.proBadge,
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.black,
-                                          letterSpacing: 0.8,
-                                        ),
-                                      ),
-                                    ),
+                                  const ProBadge(),
                                 ],
                               ),
                               const SizedBox(height: 12),

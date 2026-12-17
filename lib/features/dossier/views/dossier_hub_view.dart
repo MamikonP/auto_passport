@@ -6,6 +6,7 @@ import '../../../core/di/locator.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/widgets/billing_paywall_sheet.dart';
+import '../../../core/widgets/pro_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../controllers/dossier_controller.dart';
 import '../widgets/dossier_customization_card.dart';
@@ -45,6 +46,7 @@ class DossierHubView extends StatelessWidget {
               ),
             ),
             actions: [
+              const Center(child: ProBadge(margin: EdgeInsets.only(right: 10))),
               if (hasVehicle && hasIncludedEntries)
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
@@ -70,7 +72,9 @@ class DossierHubView extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
+                )
+              else
+                const SizedBox(width: 6),
             ],
           ),
           body: vehicle == null
@@ -194,15 +198,21 @@ class DossierHubView extends StatelessWidget {
                       top: BorderSide(color: AppColors.darkBorder, width: 1),
                     ),
                   ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 50,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: double.infinity,
+                      minHeight: 50,
+                    ),
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         disabledBackgroundColor: AppColors.darkSurfaceVariant,
                         disabledForegroundColor: AppColors.textMuted,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -224,19 +234,24 @@ class DossierHubView extends StatelessWidget {
                                         : Icons.lock_open_rounded),
                               size: 20,
                             ),
-                      label: Text(
-                        !hasIncludedEntries
-                            ? l10n.addServiceLogToExportPdf
-                            : (isUnlocked
-                                  ? l10n.downloadCertifiedPdfDossier
-                                  : (activeController.vehiclePassPrice != null
-                                        ? l10n.unlockAndDownloadPdfButton(
-                                            activeController.vehiclePassPrice!,
-                                          )
-                                        : l10n.unlockAndDownloadPdfNoPrice)),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          !hasIncludedEntries
+                              ? l10n.addServiceLogToExportPdf
+                              : (isUnlocked
+                                    ? l10n.downloadCertifiedPdfDossier
+                                    : (activeController.vehiclePassPrice != null
+                                          ? l10n.unlockAndDownloadPdfButton(
+                                              activeController
+                                                  .vehiclePassPrice!,
+                                            )
+                                          : l10n.unlockAndDownloadPdfNoPrice)),
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       onPressed: activeController.isBusy || !hasIncludedEntries

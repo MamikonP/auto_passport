@@ -296,5 +296,6 @@
   "subscriptionsUnavailableMessage": "Подписки сейчас недоступны. Проверьте подключение к магазину и попробуйте снова.",
   "unlockAndDownloadPdfNoPrice": "Открыть и скачать PDF",
   "licensePlateLabel": "Госномер (необязательно)",
-  "licensePlateHint": "напр. 35 AP 777"
+  "licensePlateHint": "напр. 35 AP 777",
+  "addVehicleButton": "Добавить авто"
 }

@@ -13,6 +13,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../core/widgets/billing_paywall_sheet.dart';
+import '../../../core/widgets/pro_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../controllers/settings_controller.dart';
 import '../widgets/settings_action_tile.dart';
@@ -48,6 +49,7 @@ class SettingsView extends StatelessWidget {
           ),
         ),
         actions: [
+          const Center(child: ProBadge(margin: EdgeInsets.only(right: 10))),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(

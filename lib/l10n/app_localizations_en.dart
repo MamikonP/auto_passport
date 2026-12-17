@@ -1011,4 +1011,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensePlateHint => 'e.g. 35 AP 777';
+
+  @override
+  String get addVehicleButton => 'Add Vehicle';
 }

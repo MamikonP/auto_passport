@@ -241,13 +241,17 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : Text(
-                                    passPrice != null
-                                        ? l10n.unlockThisCarButton(passPrice)
-                                        : l10n.storeUnavailableLabel,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
+                                : FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      passPrice != null
+                                          ? l10n.unlockThisCarButton(passPrice)
+                                          : l10n.storeUnavailableLabel,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                           ),
@@ -411,15 +415,19 @@ class _BillingPaywallSheetState extends State<BillingPaywallSheet> {
                                     color: Colors.black,
                                   ),
                                 )
-                              : Text(
-                                  selectedSubPrice != null
-                                      ? l10n.subscribeProButton(
-                                          selectedSubPrice,
-                                        )
-                                      : l10n.storeUnavailableLabel,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800,
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    selectedSubPrice != null
+                                        ? l10n.subscribeProButton(
+                                            selectedSubPrice,
+                                          )
+                                        : l10n.storeUnavailableLabel,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                         ),

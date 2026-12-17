@@ -296,5 +296,6 @@
   "subscriptionsUnavailableMessage": "Բաժանորդագրությունները ներկայումս անհասանելի են։ Ստուգեք խանութի կապը և կրկին փորձեք։",
   "unlockAndDownloadPdfNoPrice": "Բացել և ներբեռնել PDF",
   "licensePlateLabel": "Պետհամարանիշ (ոչ պարտադիր)",
-  "licensePlateHint": "օր.՝ 35 AP 777"
+  "licensePlateHint": "օր.՝ 35 AP 777",
+  "addVehicleButton": "Ավելացնել մեքենա"
 }
