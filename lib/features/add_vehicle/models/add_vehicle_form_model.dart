@@ -1,46 +1,57 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../../core/models/vehicle_model.dart';
 
-class AddVehicleFormModel {
-  final String id;
-  final String vin;
-  final String make;
-  final String model;
-  final int year;
-  final String fuelPowertrain;
-  final String bodyType;
-  final String licensePlate;
-  final int mileage;
-  final DistanceUnit distanceUnit;
-  final Currency currency;
-  final bool hasPhoto;
-  final String? photoPath;
+part 'add_vehicle_form_model.freezed.dart';
 
-  const AddVehicleFormModel({
-    required this.id,
-    required this.vin,
-    required this.make,
-    required this.model,
-    required this.year,
-    required this.fuelPowertrain,
-    required this.bodyType,
-    this.licensePlate = '',
-    required this.mileage,
-    required this.distanceUnit,
-    required this.currency,
-    required this.hasPhoto,
-    this.photoPath,
-  });
+@freezed
+abstract class AddVehicleFormModel with _$AddVehicleFormModel {
+  const AddVehicleFormModel._();
 
-  VehiclePassportModel toVehiclePassportModel() {
+  const factory AddVehicleFormModel({
+    required String id,
+    required String vin,
+    required String make,
+    required String model,
+    required int year,
+    required String fuelPowertrain,
+    required String bodyType,
+    @Default('') String licensePlate,
+    required int mileage,
+    required DistanceUnit distanceUnit,
+    required Currency currency,
+    required bool hasPhoto,
+    String? photoPath,
+  }) = _AddVehicleFormModel;
+
+  VehiclePassportModel toVehiclePassportModel({
+    VehiclePassportModel? existing,
+  }) {
+    if (existing != null) {
+      return existing.copyWith(
+        vin: vin.toUpperCase(),
+        make: make,
+        model: model,
+        year: year,
+        fuelPowertrain: fuelPowertrain,
+        bodyType: bodyType,
+        licensePlate: licensePlate.trim().toUpperCase(),
+        currentMileage: mileage,
+        distanceUnit: distanceUnit,
+        currency: currency,
+        photoUrl: photoPath,
+      );
+    }
+
     return VehiclePassportModel(
       id: id,
-      make: make.isNotEmpty ? make : 'BMW',
-      model: model.isNotEmpty ? model : '528i',
-      year: year > 0 ? year : 2013,
+      make: make,
+      model: model,
+      year: year,
       vin: vin.toUpperCase(),
       fuelPowertrain: fuelPowertrain,
       bodyType: bodyType,
-      currentMileage: mileage > 0 ? mileage : 142000,
+      currentMileage: mileage,
       distanceUnit: distanceUnit,
       currency: currency,
       isActive: true,

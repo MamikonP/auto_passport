@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -21,6 +23,21 @@ class GarageVehicleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isActive = item.isActive;
     final l10n = AppLocalizations.of(context)!;
+    final fallbackImage = Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: isActive
+            ? AppColors.primary.withValues(alpha: 0.2)
+            : AppColors.darkSurfaceVariant,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+        Icons.directions_car_rounded,
+        color: isActive ? AppColors.primaryLight : AppColors.textSecondary,
+        size: 24,
+      ),
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -45,24 +62,23 @@ class GarageVehicleCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: isActive
-                            ? AppColors.primary.withValues(alpha: 0.2)
-                            : AppColors.darkSurfaceVariant,
-                        borderRadius: BorderRadius.circular(12),
+                    if (item.vehicle.photoUrl != null &&
+                        item.vehicle.photoUrl!.isNotEmpty) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.file(
+                          File(item.vehicle.photoUrl!),
+                          height: 44,
+                          width: 44,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => fallbackImage,
+                        ),
                       ),
-                      child: Icon(
-                        Icons.directions_car_rounded,
-                        color: isActive
-                            ? AppColors.primaryLight
-                            : AppColors.textSecondary,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
+                      const SizedBox(width: 12),
+                    ] else ...[
+                      fallbackImage,
+                      const SizedBox(width: 12),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

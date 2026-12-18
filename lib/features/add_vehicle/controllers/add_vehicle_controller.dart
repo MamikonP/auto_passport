@@ -253,7 +253,11 @@ abstract class _AddVehicleControllerBase with Store {
       photoPath: photoPath,
     );
 
-    final vehicle = form.toVehiclePassportModel();
+    final existingIndex = _repository.vehicles.indexWhere((v) => v.id == id);
+    final existing = existingIndex != -1
+        ? _repository.vehicles[existingIndex]
+        : null;
+    final vehicle = form.toVehiclePassportModel(existing: existing);
     _repository.updateVehicle(vehicle);
   }
 }
