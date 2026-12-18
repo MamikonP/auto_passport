@@ -186,7 +186,8 @@ class _ManualEntryFormViewState extends State<ManualEntryFormView> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+                  onTap: () =>
+                      Navigator.of(sheetContext).pop(ImageSource.camera),
                 ),
                 ListTile(
                   leading: const Icon(
@@ -333,7 +334,8 @@ class _ManualEntryFormViewState extends State<ManualEntryFormView> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Form(
           key: _formKey,
           child: Column(
@@ -935,31 +937,41 @@ class _ManualEntryFormViewState extends State<ManualEntryFormView> {
           ),
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        decoration: const BoxDecoration(
-          color: AppColors.darkBackground,
-          border: Border(
-            top: BorderSide(color: AppColors.darkBorder, width: 1),
-          ),
-        ),
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          decoration: const BoxDecoration(
+            color: AppColors.darkBackground,
+            border: Border(
+              top: BorderSide(color: AppColors.darkBorder, width: 1),
             ),
-            onPressed: _saveRecord,
-            child: Text(
-              _isEditing
-                  ? l10n.updateServiceRecordButton
-                  : l10n.saveToTimelineFeedButton,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: _saveRecord,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _isEditing
+                      ? l10n.updateServiceRecordButton
+                      : l10n.saveToTimelineFeedButton,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

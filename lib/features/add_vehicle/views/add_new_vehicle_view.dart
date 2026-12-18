@@ -543,7 +543,8 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Form(
           key: _formKey,
           child: Column(
@@ -604,9 +605,7 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
               ),
               if (_isVinScannedFromCamera) ...[
                 const SizedBox(height: 8),
-                InfoDescriptionBox.warning(
-                  text: l10n.scannedVinWarningInfo,
-                ),
+                InfoDescriptionBox.warning(text: l10n.scannedVinWarningInfo),
               ],
               const SizedBox(height: 16),
               Row(
@@ -1051,29 +1050,39 @@ class _AddNewVehicleViewState extends State<AddNewVehicleView> {
           ),
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        decoration: const BoxDecoration(
-          color: AppColors.darkBackground,
-          border: Border(
-            top: BorderSide(color: AppColors.darkBorder, width: 1),
-          ),
-        ),
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          decoration: const BoxDecoration(
+            color: AppColors.darkBackground,
+            border: Border(
+              top: BorderSide(color: AppColors.darkBorder, width: 1),
             ),
-            onPressed: _submit,
-            child: Text(
-              l10n.saveAndOpenPassportTimeline,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: _submit,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.saveAndOpenPassportTimeline,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
